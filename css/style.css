@@ -518,6 +518,84 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
     border: 0;
 }
 
+/* --- ESTILOS DO NOVO PAINEL SCOUT RÁPIDO --- */
+.placar-gigante {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1a202c;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+    color: white;
+}
+.placar-gigante h4 { margin: 0 0 10px 0; font-size: 14px; color: #cbd5e1; }
+.controles-placar { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.controles-placar span { font-size: 40px; font-weight: bold; color: #f97316; line-height: 1; min-width: 50px;}
+.btn-ajuste {
+    background-color: #334155; color: white; border: none; border-radius: 5px;
+    width: 35px; height: 35px; font-size: 20px; cursor: pointer;
+}
+.divisor { font-size: 20px; font-weight: bold; color: #64748b; }
+#set-atual-visor { font-size: 14px; color: #fff; }
+
+.painel-scout h3 { margin: 15px 0 10px 0; font-size: 16px; color: #334155; }
+.grid-botoes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+#grid-resultados { grid-template-columns: 1fr; /* Resultados ocupam a linha toda */ }
+
+.btn-selecao, .btn-acao {
+    padding: 15px 10px; font-size: 15px; font-weight: bold; border-radius: 8px;
+    border: 2px solid transparent; cursor: pointer; color: white; transition: 0.1s;
+}
+.btn-selecao { background-color: #475569; }
+.btn-selecao.selecionado { background-color: #f97316; border: 2px solid #fff; transform: scale(0.98); }
+
+.btn-verde { background-color: #22c55e; }
+.btn-azul { background-color: #3b82f6; }
+.btn-vermelho { background-color: #ef4444; }
+.btn-acao:active { transform: scale(0.95); opacity: 0.8; }
+
+/* =========================================
+   RESPONSIVIDADE: CELULARES PEQUENOS
+========================================= */
+@media (max-width: 380px) {
+    .controles-placar span { 
+        font-size: 30px;
+        min-width: 35px; 
+    }
+    .btn-ajuste { 
+        width: 30px; height: 30px; 
+    }
+    .placar-gigante { padding: 10px; }
+    .btn-selecao, .btn-acao { padding: 10px 5px; font-size: 13px; }
+}
+
+/* =========================================
+   RESPONSIVIDADE: TABLETS (iPad, Galaxy Tab)
+========================================= */
+@media (min-width: 768px) {
+    .controles-placar span { 
+        font-size: 70px; 
+        min-width: 80px;
+    }
+    .placar-gigante h4 { font-size: 18px; }
+
+    .grid-botoes { 
+        grid-template-columns: repeat(4, 1fr); 
+        gap: 15px;
+    }
+
+    #grid-resultados { 
+        grid-template-columns: repeat(3, 1fr); 
+    }
+
+    .btn-selecao, .btn-acao { 
+        padding: 25px 15px; 
+        font-size: 18px; 
+    }
+}
+
 .is-hidden { display: none !important; }
 
 .card-link {

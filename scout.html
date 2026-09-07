@@ -3,83 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Scout · Scout Vôlei</title>
+    <title>Scout em Jogo · Scout Vôlei</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <main>
+    <main id="main-scout" style="padding-bottom: 80px;">
 
-        <h1>Scout</h1>
+        <!-- PLACAR GIGANTE -->
+        <div class="placar-gigante">
+            <div class="time-box">
+                <h4>SEU TIME</h4>
+                <div class="controles-placar">
+                    <button class="btn-ajuste" data-alvo="placar-equipe" data-acao="menos">-</button>
+                    <span id="placar-equipe">0</span>
+                    <button class="btn-ajuste" data-alvo="placar-equipe" data-acao="mais">+</button>
+                </div>
+            </div>
+            
+            <div class="divisor">
+                <span id="set-atual-visor">Set 1</span><br>
+                X
+            </div>
+            
+            <div class="time-box">
+                <h4>ADVERSÁRIO</h4>
+                <div class="controles-placar">
+                    <button class="btn-ajuste" data-alvo="placar-adversario" data-acao="menos">-</button>
+                    <span id="placar-adversario">0</span>
+                    <button class="btn-ajuste" data-alvo="placar-adversario" data-acao="mais">+</button>
+                </div>
+            </div>
+        </div>
 
-        <p>Set atual: <strong id="set-atual">1</strong></p>
+        <!-- PAINEL DE AÇÕES -->
+        <div class="painel-scout">
+            
+            <h3>1. Jogadora</h3>
+            <div class="grid-botoes" id="grid-jogadoras">
+                <p>Carregando jogadoras...</p>
+            </div>
 
-        <form id="form-scout">
+            <h3>2. Fundamento</h3>
+            <div class="grid-botoes" id="grid-fundamentos">
+                <button type="button" class="btn-selecao btn-fundamento" data-val="saque">Saque</button>
+                <button type="button" class="btn-selecao btn-fundamento" data-val="ataque">Ataque</button>
+                <button type="button" class="btn-selecao btn-fundamento" data-val="recepcao">Recepção</button>
+                <button type="button" class="btn-selecao btn-fundamento" data-val="bloqueio">Bloqueio</button>
+            </div>
 
-            <label for="jogadora" class="sr-only">Jogadora</label>
-            <select id="jogadora" name="jogadora" required>
-                <option value="">Carregando jogadoras...</option>
-            </select>
+            <h3>3. Resultado (Salva automático)</h3>
+            <div class="grid-botoes" id="grid-resultados">
+                <button type="button" class="btn-acao btn-verde btn-resultado" data-val="ponto">PONTO (+1)</button>
+                <button type="button" class="btn-acao btn-azul btn-resultado" data-val="acerto">ACERTO (Segue)</button>
+                <button type="button" class="btn-acao btn-vermelho btn-resultado" data-val="erro">ERRO (Ponto adv.)</button>
+            </div>
 
-            <label for="fundamento" class="sr-only">Fundamento</label>
-            <select id="fundamento" name="fundamento" required>
-                <option value="saque">Saque</option>
-                <option value="ataque">Ataque</option>
-                <option value="recepcao">Recepção</option>
-                <option value="bloqueio">Bloqueio</option>
-            </select>
-
-            <label for="tipo" class="sr-only">Tipo</label>
-            <select id="tipo" name="tipo">
-                <option value="">Tipo (opcional)</option>
-            </select>
-
-            <label for="resultado" class="sr-only">Resultado</label>
-            <select id="resultado" name="resultado" required>
-                <option value="ponto">Ponto</option>
-                <option value="acerto">Acerto</option>
-                <option value="erro">Erro</option>
-            </select>
-
-            <button type="submit">Registrar</button>
-
-        </form>
-
-        <button type="button" id="btn-mais-acoes" class="btn-ghost">··· Mais Ações</button>
-
-        <h2>Contagem da partida</h2>
-        <div id="contador-scout" class="stats-grid"></div>
-
-        <div id="ultimo-registro"></div>
+        </div>
+        
+        <button type="button" id="btn-mais-acoes" style="margin-top: 20px;">... Opções da Partida</button>
 
     </main>
 
-    <!-- Painel "Mais Ações" — mostrado/escondido via JS (classe .is-open) -->
-    <div class="modal-overlay is-hidden" id="sheet-mais-acoes">
-        <div class="action-sheet">
-            <h2>Mais Ações</h2>
-            <button type="button" id="btn-proximo-set">⏭ Próximo Set</button>
-            <button type="button" id="btn-whatsapp">📱 WhatsApp</button>
-            <button type="button" id="btn-pdf-partida">📄 PDF Partida</button>
-            <button type="button" id="btn-zerar-set">🔄 Zerar Set</button>
-            <button type="button" id="btn-zerar-partida">🔄 Zerar Partida</button>
-            <button type="button" class="destructive" id="btn-finalizar-jogo">🏁 Finalizar Jogo</button>
-            <button type="button" class="close" id="btn-fechar-sheet">Fechar</button>
+    <!-- Menus inferiores ocultos mantidos para compatibilidade -->
+    <div id="sheet-mais-acoes" class="is-hidden">
+        <div class="sheet-content">
+            <button type="button" id="btn-proximo-set">Fechar Set / Próximo Set</button>
+            <button type="button" id="btn-finalizar-jogo" class="btn-red">Finalizar Partida</button>
+            <button type="button" id="btn-fechar-sheet">Voltar ao Jogo</button>
         </div>
     </div>
 
-    <!-- Modal de confirmação "Finalizar Jogo" -->
-    <div class="modal-overlay is-hidden" id="modal-finalizar">
-        <div class="modal-card">
-            <h2>Finalizar Jogo</h2>
-            <p>Encerrar a partida <strong id="modal-partida-nome">—</strong></p>
-            <p id="modal-partida-sets">Sets: —</p>
-            <div class="modal-actions">
-                <button type="button" class="cancel" id="btn-cancelar-finalizar">Cancelar</button>
-                <button type="button" class="confirm" id="btn-confirmar-finalizar">✅ Finalizar</button>
-            </div>
-        </div>
-    </div>
+    <nav class="bottom-nav">
+        <a href="dashboard.html" aria-label="Início">🏠</a>
+        <a href="historico.html" aria-label="Histórico">📋</a>
+        <a href="nova-partida.html" aria-label="Nova partida">➕</a>
+        <a href="estatisticas.html" aria-label="Estatísticas">📊</a>
+        <a href="relatorio.html" aria-label="Relatório">📄</a>
+    </nav>
 
     <script src="js/script.js"></script>
 </body>

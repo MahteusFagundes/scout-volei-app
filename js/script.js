@@ -462,198 +462,111 @@ formEscalacao?.addEventListener('submit', async (evento) => {
 });
 
 
-// ---------- SCOUT (scout.html) ----------
-const selectJogadora = document.getElementById('jogadora');
-const selectFundamento = document.getElementById('fundamento');
-const selectTipo = document.getElementById('tipo');
-const formScout = document.getElementById('form-scout');
-const setAtualEl = document.getElementById('set-atual');
+// ---------- NOVO SCOUT RÁPIDO (scout.html) ----------
+const placarEquipeEl = document.getElementById('placar-equipe');
+const placarAdversarioEl = document.getElementById('placar-adversario');
+const gridJogadoras = document.getElementById('grid-jogadoras');
+const setAtualVisor = document.getElementById('set-atual-visor');
 
-// Atualiza as opções do select "Tipo" de acordo com o fundamento escolhido.
-// Se o fundamento não tiver subtipos (recepção/bloqueio), esconde o campo.
-function atualizarTiposDisponiveis() {
-    if (!selectFundamento || !selectTipo) return;
+// Verifica se estamos na tela de scout antes de rodar
+if (placarEquipeEl) {
+    let atletaSelecionada = null;
+    let fundamentoSelecionado = null;
 
-    const opcoes = TIPOS_POR_FUNDAMENTO[selectFundamento.value] || [];
+    function getSetAtual() { return Number(sessionStorage.getItem('set_atual') || 1); }
+    if (setAtualVisor) setAtualVisor.textContent = `Set ${getSetAtual()}`;
 
-    if (opcoes.length === 0) {
-        selectTipo.innerHTML = '<option value="">—</option>';
-        selectTipo.style.display = 'none';
-        return;
-    }
+    // 1. Carregar as jogadoras como botões
+    async function carregarJogadorasPainel() {
+        try {
+            const resposta = await fetch(`${API_URL}/atletas`, { headers: authHeaders() });
+            const atletas = await resposta.json();
+            
+            if (!resposta.ok) { gridJogadoras.innerHTML = '<p>Erro ao carregar</p>'; return; }
 
-    selectTipo.style.display = '';
-    selectTipo.innerHTML =
-        '<option value="">Tipo (opcional)</option>' +
-        opcoes.map(o => `<option value="${o.valor}">${o.texto}</option>`).join('');
-}
+            gridJogadoras.innerHTML = atletas.map(a => `
+                <button type="button" class="btn-selecao btn-atleta" data-id="${a.id}">
+                    ${a.numero ? a.numero + ' - ' : ''}${a.nome}
+                </button>
+            `).join('');
 
-selectFundamento?.addEventListener('change', atualizarTiposDisponiveis);
-atualizarTiposDisponiveis();
-
-function getSetAtual() {
-    return Number(sessionStorage.getItem('set_atual') || 1);
-}
-function setSetAtual(numero) {
-    sessionStorage.setItem('set_atual', numero);
-    if (setAtualEl) setAtualEl.textContent = numero;
-}
-
-async function carregarJogadorasScout() {
-    if (!selectJogadora) return;
-
-    setSetAtual(getSetAtual());
-
-    try {
-        const resposta = await fetch(`${API_URL}/atletas`, {
-            headers: authHeaders()
-        });
-        const atletas = await resposta.json();
-
-        if (!resposta.ok || atletas.length === 0) {
-            selectJogadora.innerHTML = '<option value="">Nenhuma jogadora disponível</option>';
-            return;
+            // Ativa o clique nas jogadoras
+            document.querySelectorAll('.btn-atleta').forEach(botao => {
+                botao.addEventListener('click', () => {
+                    document.querySelectorAll('.btn-atleta').forEach(b => b.classList.remove('selecionado'));
+                    botao.classList.add('selecionado');
+                    atletaSelecionada = botao.dataset.id;
+                });
+            });
+        } catch (erro) {
+            console.error(erro);
         }
-
-        selectJogadora.innerHTML = atletas
-            .map(atleta => `<option value="${atleta.id}">${atleta.nome}</option>`)
-            .join('');
-
-    } catch (erro) {
-        selectJogadora.innerHTML = '<option value="">Erro ao carregar</option>';
-        console.error(erro);
     }
-}
+    carregarJogadorasPainel();
 
-carregarJogadorasScout();
-
-const contadorScoutEl = document.getElementById('contador-scout');
-const ultimoRegistroEl = document.getElementById('ultimo-registro');
-
-// Mescla os totais do Time 1 e Time 2 pra mostrar um contador único da partida toda
-function mesclarGeral(stats) {
-    const fundamentos_base = ['saque', 'ataque', 'recepcao', 'bloqueio'];
-    const geral = {};
-
-    fundamentos_base.forEach(f => {
-        const t1 = stats.time1.geral[f];
-        const t2 = stats.time2.geral[f];
-        const total = t1.total + t2.total;
-        const ponto = t1.ponto + t2.ponto;
-        const acerto = t1.acerto + t2.acerto;
-        const erro = t1.erro + t2.erro;
-        const pct_acerto = total === 0 ? 0 : Math.round(((ponto + acerto) / total) * 1000) / 10;
-
-        geral[f] = { total, ponto, acerto, erro, pct_acerto };
+    // 2. Ativa o clique nos Fundamentos
+    document.querySelectorAll('.btn-fundamento').forEach(botao => {
+        botao.addEventListener('click', () => {
+            document.querySelectorAll('.btn-fundamento').forEach(b => b.classList.remove('selecionado'));
+            botao.classList.add('selecionado');
+            fundamentoSelecionado = botao.dataset.val;
+        });
     });
 
-    return geral;
-}
+    // 3. O Gatilho de Resultado (Salva e atualiza o placar na mesma hora)
+    document.querySelectorAll('.btn-resultado').forEach(botao => {
+        botao.addEventListener('click', async () => {
+            const resultado = botao.dataset.val;
+            const partidaId = sessionStorage.getItem('partida_id');
 
-// Busca as estatísticas atuais da partida e atualiza os contadores na tela
-async function carregarContadorScout() {
-    if (!contadorScoutEl) return;
-
-    const partidaId = sessionStorage.getItem('partida_id');
-    if (!partidaId) return;
-
-    try {
-        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/estatisticas`, {
-            headers: authHeaders()
-        });
-        const stats = await resposta.json();
-
-        if (!resposta.ok) return;
-
-        desenharCardsGerais(contadorScoutEl, mesclarGeral(stats));
-
-    } catch (erro) {
-        console.error(erro);
-    }
-}
-
-// Mostra o último evento registrado, com botão de desfazer
-function mostrarUltimoRegistro(evento, nomeJogadora) {
-    if (!ultimoRegistroEl) return;
-
-    ultimoRegistroEl.innerHTML = `
-        <div class="evento-scout resultado-${evento.resultado}">
-            <span class="texto-evento">
-                Último: Set ${evento.set_numero} · ${nomeJogadora} · ${NOMES_FUNDAMENTO[evento.fundamento] || evento.fundamento}
-                <span class="badge-resultado">${NOMES_RESULTADO[evento.resultado]}</span>
-            </span>
-            <button type="button" class="btn-desfazer" id="btn-desfazer-ultimo">↩ Desfazer</button>
-        </div>
-    `;
-
-    document.getElementById('btn-desfazer-ultimo')?.addEventListener('click', async () => {
-        try {
-            const resposta = await fetch(`${API_URL}/scout/${evento.id}`, {
-                method: 'DELETE',
-                headers: authHeaders()
-            });
-
-            if (!resposta.ok) {
-                alert('Não foi possível desfazer.');
+            if (!partidaId) { alert('Nenhuma partida em andamento.'); return; }
+            if (!atletaSelecionada || !fundamentoSelecionado) {
+                alert('Faltou algo! Selecione 1 Jogadora e 1 Fundamento primeiro.');
                 return;
             }
 
-            ultimoRegistroEl.innerHTML = '';
-            carregarContadorScout(); // atualiza os números sem esse evento
+            // MÁGICA 1: Atualiza o placar IMEDIATAMENTE (Interface Otimista)
+            if (resultado === 'ponto') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+            if (resultado === 'erro') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
 
-        } catch (erro) {
-            alert('Não foi possível conectar ao servidor.');
-            console.error(erro);
-        }
+            // Salva os dados localmente para enviar
+            const dadosEnvio = {
+                jogadora: Number(atletaSelecionada),
+                fundamento: fundamentoSelecionado,
+                tipo: null,
+                resultado: resultado,
+                set_numero: getSetAtual()
+            };
+
+            // MÁGICA 2: Limpa os botões para a próxima jogada na hora
+            atletaSelecionada = null;
+            fundamentoSelecionado = null;
+            document.querySelectorAll('.selecionado').forEach(b => b.classList.remove('selecionado'));
+
+            // MÁGICA 3: Envia pro banco de dados escondido no fundo
+            try {
+                await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(dadosEnvio)
+                });
+            } catch (erro) {
+                console.error('Erro de conexão, mas o jogo seguiu:', erro);
+            }
+        });
+    });
+
+    // 4. Botões manuais de Mais e Menos do Placar (Correções rápidas)
+    document.querySelectorAll('.btn-ajuste').forEach(botao => {
+        botao.addEventListener('click', () => {
+            const alvo = document.getElementById(botao.dataset.alvo);
+            let valor = parseInt(alvo.innerText);
+            
+            if (botao.dataset.acao === 'mais') alvo.innerText = valor + 1;
+            if (botao.dataset.acao === 'menos' && valor > 0) alvo.innerText = valor - 1;
+        });
     });
 }
-
-carregarContadorScout();
-
-formScout?.addEventListener('submit', async (evento) => {
-    evento.preventDefault();
-
-    const partidaId = sessionStorage.getItem('partida_id');
-    if (!partidaId) {
-        alert('Nenhuma partida em andamento.');
-        return;
-    }
-
-    const jogadora = document.getElementById('jogadora').value;
-    const nomeJogadora = document.getElementById('jogadora').selectedOptions[0]?.textContent || '';
-    const fundamento = document.getElementById('fundamento').value;
-    const tipo = document.getElementById('tipo').value || null;
-    const resultado = document.getElementById('resultado').value;
-
-    try {
-        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
-            method: 'POST',
-            headers: authHeaders(),
-            body: JSON.stringify({
-                jogadora: Number(jogadora),
-                fundamento,
-                tipo,
-                resultado,
-                set_numero: getSetAtual()
-            })
-        });
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            alert(dados.erro || 'Não foi possível registrar');
-            return;
-        }
-
-        mostrarUltimoRegistro(dados, nomeJogadora);
-        carregarContadorScout(); // atualiza os contadores com o novo evento
-
-    } catch (erro) {
-        alert('Não foi possível conectar ao servidor. A API está rodando?');
-        console.error(erro);
-    }
-});
-
 
 // ---------- HISTÓRICO (historico.html) ----------
 const listaPartidas = document.getElementById('lista-partidas');
