@@ -74,6 +74,16 @@ def montar_estatisticas(partida_id):
     return times
 
 
+@relatorio_bp.route("/api/partidas/<int:partida_id>/estatisticas", methods=["GET"])
+@jwt_required()
+def obter_estatisticas(partida_id):
+    partida = Partida.query.get_or_404(partida_id)
+    verificar_dono(partida.usuario_id)
+
+    stats = montar_estatisticas(partida_id)
+    return stats, 200
+
+
 # relatorio.html -> botão "Gerar PDF" (e "PDF Partida" no scout.html)
 @relatorio_bp.route("/api/partidas/<int:partida_id>/relatorio-pdf", methods=["GET"])
 @jwt_required()
