@@ -999,21 +999,53 @@ async function carregarRelatorio() {
             return;
         }
 
-        const resumoTime = (stats, nomeEquipe) => `
-            <p><strong>${nomeEquipe}:</strong>
-                Saques: ${stats.geral.saque.total} (${stats.geral.saque.pct_acerto}%) ·
-                Ataques: ${stats.geral.ataque.total} (${stats.geral.ataque.pct_acerto}%) ·
-                Recepções: ${stats.geral.recepcao.total} (${stats.geral.recepcao.pct_acerto}%) ·
-                Bloqueios: ${stats.geral.bloqueio.total} (${stats.geral.bloqueio.pct_acerto}%)
-                <br>Destaques: ${stats.por_atleta.slice(0, 3).map(a => `${a.nome} (${a.pontos} pts)`).join(', ') || '—'}
-            </p>
+        // Função auxiliar para detalhar cada atleta
+        const detalheAtletas = (atletas) => {
+            if (atletas.length === 0) return '<p>Sem dados registrados.</p>';
+
+            return atletas.map(a => {
+                const txt = `<strong>${a.nome} (${a.pontos} pts totais):</strong>`;
+                const fundamentos = [];
+
+                if (a.fundamentos.saque && a.fundamentos.saque.total > 0) {
+                    fundamentos.push(`${a.fundamentos.saque.total} saques`);
+                }
+                if (a.fundamentos.ataque && a.fundamentos.ataque.total > 0) {
+                    fundamentos.push(`${a.fundamentos.ataque.total} ataques`);
+                }
+                if (a.fundamentos.recepcao && a.fundamentos.recepcao.total > 0) {
+                    fundamentos.push(`${a.fundamentos.recepcao.total} passes`);
+                }
+                if (a.fundamentos.bloqueio && a.fundamentos.bloqueio.total > 0) {
+                    fundamentos.push(`${a.fundamentos.bloqueio.total} bloqueios`);
+                }
+
+                return `<div style="margin-bottom: 5px;">${txt} <span style="color: #64748b;">[ ${fundamentos.join(' · ') || 'Sem ações'} ]</span></div>`;
+            }).join('');
+        };
+
+        const resumoTime = (dadosTime, nomeEquipe) => `
+            <div style="margin-bottom: 30px; background: #1e293b; padding: 20px; border-radius: 10px; color: white;">
+                <h3 style="color: #f97316;">${nomeEquipe}</h3>
+                <p>
+                    <strong>Totais da Equipe:</strong><br>
+                    Saques: ${dadosTime.geral.saque.total} (${dadosTime.geral.saque.pct_acerto}%) ·
+                    Ataques: ${dadosTime.geral.ataque.total} (${dadosTime.geral.ataque.pct_acerto}%) ·
+                    Recepções: ${dadosTime.geral.recepcao.total} (${dadosTime.geral.recepcao.pct_acerto}%) ·
+                    Bloqueios: ${dadosTime.geral.bloqueio.total} (${dadosTime.geral.bloqueio.pct_acerto}%)
+                </p>
+
+                <div style="margin-top: 15px; background: #334155; padding: 15px; border-radius: 8px;">
+                    <h4 style="margin-top: 0; margin-bottom: 10px; color: #e2e8f0;">Raio-X Individual:</h4>
+                    ${detalheAtletas(dadosTime.por_atleta)}
+                </div>
+            </div>
         `;
 
         resumoPartidaEl.innerHTML = `
             <h2>${partida.equipe} x ${partida.adversario}</h2>
-            <p>Campeonato: ${partida.campeonato || '—'}</p>
-            <p>Data: ${partida.data}</p>
-            <p>Status: ${partida.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}</p>
+            <p style="color: #64748b;">Data: ${partida.data} | Status: ${partida.status === 'finalizada' ? 'Finalizada' : 'Em andamento'}</p>
+            <hr style="border: 1px solid #334155; margin: 20px 0;">
             ${resumoTime(stats.time1, `Time 1 — ${partida.equipe}`)}
             ${resumoTime(stats.time2, `Time 2 — ${partida.adversario}`)}
         `;
