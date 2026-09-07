@@ -124,8 +124,6 @@ def excluir_evento(evento_id):
     db.session.delete(evento)
     db.session.commit()
     return jsonify({"ok": True}), 200
-
-
 # scout.html -> "Zerar Set" (apaga só os eventos do set informado)
 @scout_bp.route("/api/partidas/<int:partida_id>/scout/set/<int:set_numero>", methods=["DELETE"])
 @jwt_required()
@@ -166,86 +164,4 @@ def zerar_partida(partida_id):
 
     return jsonify({"ok": True}), 200
 
-
-# estatisticas.html -> estatísticas separadas por Time 1 e Time 2, com % de acerto por fundamento
-@scout_bp.route("/api/partidas/<int:partida_id>/estatisticas", methods=["GET"])
-@jwt_required()
-def obter_estatisticas(partida_id):
-    partida = Partida.query.get_or_404(partida_id)
-    verificar_dono(partida.usuario_id)
-
-    eventos = Scout.query.filter_by(partida_id=partida_id).all()
-    escalacao = Escalacao.query.filter_by(partida_id=partida_id).all()
-
-    # Mapa rápido: atleta_id -> "1" ou "2"
-    time_do_atleta = {e.atleta_id: e.time for e in escalacao}
-
-    fundamentos_base = ["saque", "ataque", "recepcao", "bloqueio"]
-
-    def novo_contador():
-        return {"total": 0, "ponto": 0, "acerto": 0, "erro": 0}
-
-    def calcular_pct(contador):
-        if contador["total"] == 0:
-            contador["pct_acerto"] = 0
-        else:
-            positivos = contador["ponto"] + contador["acerto"]
-            contador["pct_acerto"] = round(positivos / contador["total"] * 100, 1)
-        return contador
-
-    def time_vazio():
-        return {
-            "geral": {f: novo_contador() for f in fundamentos_base},
-            "por_tipo": {},   # ex: por_tipo["saque"]["flutuante"] = {total, ponto, acerto, erro, pct_acerto}
-            "por_atleta": {},
-        }
-
-    times = {"1": time_vazio(), "2": time_vazio()}
-
-    for evento in eventos:
-        time = time_do_atleta.get(evento.atleta_id, "1")  # se não foi escalado, cai no time 1
-        bloco = times[time]
-
-        bloco["geral"][evento.fundamento]["total"] += 1
-        bloco["geral"][evento.fundamento][evento.resultado] += 1
-
-        if evento.tipo:
-            tipos_do_fundamento = bloco["por_tipo"].setdefault(evento.fundamento, {})
-            if evento.tipo not in tipos_do_fundamento:
-                tipos_do_fundamento[evento.tipo] = novo_contador()
-            tipos_do_fundamento[evento.tipo]["total"] += 1
-            tipos_do_fundamento[evento.tipo][evento.resultado] += 1
-
-        atleta_id = evento.atleta_id
-        if atleta_id not in bloco["por_atleta"]:
-            bloco["por_atleta"][atleta_id] = {
-                "atleta_id": atleta_id,
-                "nome": evento.atleta.nome,
-                "pontos": 0,
-                "fundamentos": {f: novo_contador() for f in fundamentos_base},
-            }
-
-        bloco["por_atleta"][atleta_id]["fundamentos"][evento.fundamento]["total"] += 1
-        bloco["por_atleta"][atleta_id]["fundamentos"][evento.fundamento][evento.resultado] += 1
-        if evento.resultado == "ponto":
-            bloco["por_atleta"][atleta_id]["pontos"] += 1
-
-    for time in ("1", "2"):
-        bloco = times[time]
-        for f in fundamentos_base:
-            calcular_pct(bloco["geral"][f])
-
-        for fundamento, tipos in bloco["por_tipo"].items():
-            for contador in tipos.values():
-                calcular_pct(contador)
-
-        lista_atletas = list(bloco["por_atleta"].values())
-        for atleta in lista_atletas:
-            for f in fundamentos_base:
-                calcular_pct(atleta["fundamentos"][f])
-        lista_atletas.sort(key=lambda a: a["pontos"], reverse=True)
-
-        bloco["por_atleta"] = lista_atletas
-
-    return jsonify({"time1": times["1"], "time2": times["2"]}), 200
 

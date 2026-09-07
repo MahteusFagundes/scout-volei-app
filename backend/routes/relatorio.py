@@ -81,7 +81,7 @@ def obter_estatisticas(partida_id):
     verificar_dono(partida.usuario_id)
 
     stats = montar_estatisticas(partida_id)
-    return stats, 200
+    return {"time1": stats["1"], "time2": stats["2"]}, 200
 
 
 # relatorio.html -> botão "Gerar PDF" (e "PDF Partida" no scout.html)
