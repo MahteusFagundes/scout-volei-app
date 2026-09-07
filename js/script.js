@@ -508,8 +508,14 @@ if (placarEquipeEl) {
             
             if (!resposta.ok) { gridJogadoras.innerHTML = '<p>Erro ao carregar</p>'; return; }
 
-            const time1Ids = JSON.parse(sessionStorage.getItem('time1_ids') || '[]');
+            // Resgata os times da memória
+            let time1Ids = JSON.parse(sessionStorage.getItem('time1_ids') || '[]');
             const time2Ids = JSON.parse(sessionStorage.getItem('time2_ids') || '[]');
+
+            // Se o scout foi aberto diretamente, usa todas as atletas no seu time.
+            if (time1Ids.length === 0 && time2Ids.length === 0) {
+                time1Ids = atletas.map(a => a.id);
+            }
 
             let htmlBotoes = '';
 
