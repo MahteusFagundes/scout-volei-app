@@ -30,6 +30,12 @@ def create_app():
     def health_check():
         return {"status": "ok", "mensagem": "API do Scout Vôlei online!"}, 200
 
+    @app.route('/reset-banco')
+    def reset_banco():
+        db.drop_all()
+        db.create_all()
+        return {"mensagem": "Banco de dados recriado com sucesso!"}, 200
+
     return app
 
 
