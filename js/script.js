@@ -439,6 +439,9 @@ formEscalacao?.addEventListener('submit', async (evento) => {
         return;
     }
 
+    sessionStorage.setItem('time1_ids', JSON.stringify(time1));
+    sessionStorage.setItem('time2_ids', JSON.stringify(time2));
+
     try {
         const resposta = await fetch(`${API_URL}/partidas/${partidaId}/escalacao`, {
             method: 'POST',
@@ -476,7 +479,7 @@ if (placarEquipeEl) {
     function getSetAtual() { return Number(sessionStorage.getItem('set_atual') || 1); }
     if (setAtualVisor) setAtualVisor.textContent = `Set ${getSetAtual()}`;
 
-    // 1. Carregar as jogadoras como botões
+    // 1. Carregar as jogadoras SEPARADAS POR TIME E COR
     async function carregarJogadorasPainel() {
         try {
             const resposta = await fetch(`${API_URL}/atletas`, { headers: authHeaders() });
@@ -484,13 +487,33 @@ if (placarEquipeEl) {
             
             if (!resposta.ok) { gridJogadoras.innerHTML = '<p>Erro ao carregar</p>'; return; }
 
-            gridJogadoras.innerHTML = atletas.map(a => `
-                <button type="button" class="btn-selecao btn-atleta" data-id="${a.id}">
-                    ${a.numero ? a.numero + ' - ' : ''}${a.nome}
-                </button>
-            `).join('');
+            const time1Ids = JSON.parse(sessionStorage.getItem('time1_ids') || '[]');
+            const time2Ids = JSON.parse(sessionStorage.getItem('time2_ids') || '[]');
 
-            // Ativa o clique nas jogadoras
+            let htmlBotoes = '';
+
+            const time1 = atletas.filter(a => time1Ids.includes(a.id));
+            if (time1.length > 0) {
+                htmlBotoes += `<div class="titulo-time">SEU TIME</div>`;
+                htmlBotoes += time1.map(a => `
+                    <button type="button" class="btn-selecao btn-time1 btn-atleta" data-id="${a.id}" data-time="1">
+                        ${a.numero ? a.numero + ' - ' : ''}${a.nome}
+                    </button>
+                `).join('');
+            }
+
+            const time2 = atletas.filter(a => time2Ids.includes(a.id));
+            if (time2.length > 0) {
+                htmlBotoes += `<div class="titulo-time">ADVERSÁRIO</div>`;
+                htmlBotoes += time2.map(a => `
+                    <button type="button" class="btn-selecao btn-time2 btn-atleta" data-id="${a.id}" data-time="2">
+                        ${a.numero ? a.numero + ' - ' : ''}${a.nome}
+                    </button>
+                `).join('');
+            }
+
+            gridJogadoras.innerHTML = htmlBotoes;
+
             document.querySelectorAll('.btn-atleta').forEach(botao => {
                 botao.addEventListener('click', () => {
                     document.querySelectorAll('.btn-atleta').forEach(b => b.classList.remove('selecionado'));
@@ -504,7 +527,6 @@ if (placarEquipeEl) {
     }
     carregarJogadorasPainel();
 
-    // 2. Ativa o clique nos Fundamentos
     document.querySelectorAll('.btn-fundamento').forEach(botao => {
         botao.addEventListener('click', () => {
             document.querySelectorAll('.btn-fundamento').forEach(b => b.classList.remove('selecionado'));
@@ -513,7 +535,6 @@ if (placarEquipeEl) {
         });
     });
 
-    // 3. O Gatilho de Resultado (Salva e atualiza o placar na mesma hora)
     document.querySelectorAll('.btn-resultado').forEach(botao => {
         botao.addEventListener('click', async () => {
             const resultado = botao.dataset.val;
@@ -525,25 +546,29 @@ if (placarEquipeEl) {
                 return;
             }
 
-            // MÁGICA 1: Atualiza o placar IMEDIATAMENTE (Interface Otimista)
-            if (resultado === 'ponto') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
-            if (resultado === 'erro') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+            const botaoAtleta = document.querySelector(`.btn-atleta[data-id="${atletaSelecionada}"]`);
+            const timeDaJogadora = botaoAtleta ? botaoAtleta.dataset.time : '1';
 
-            // Salva os dados localmente para enviar
+            if (resultado === 'ponto') {
+                if (timeDaJogadora === '1') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+                else placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+            } else if (resultado === 'erro') {
+                if (timeDaJogadora === '1') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+                else placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+            }
+
             const dadosEnvio = {
                 jogadora: Number(atletaSelecionada),
                 fundamento: fundamentoSelecionado,
-                tipo: null,
+                tipo: null, 
                 resultado: resultado,
                 set_numero: getSetAtual()
             };
 
-            // MÁGICA 2: Limpa os botões para a próxima jogada na hora
             atletaSelecionada = null;
             fundamentoSelecionado = null;
             document.querySelectorAll('.selecionado').forEach(b => b.classList.remove('selecionado'));
 
-            // MÁGICA 3: Envia pro banco de dados escondido no fundo
             try {
                 await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
                     method: 'POST',
@@ -556,7 +581,6 @@ if (placarEquipeEl) {
         });
     });
 
-    // 4. Botões manuais de Mais e Menos do Placar (Correções rápidas)
     document.querySelectorAll('.btn-ajuste').forEach(botao => {
         botao.addEventListener('click', () => {
             const alvo = document.getElementById(botao.dataset.alvo);
