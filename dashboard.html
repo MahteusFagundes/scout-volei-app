@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard · Scout Vôlei</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main id="main-dashboard">
+
+        <h1>Dashboard</h1>
+
+        <a href="historico.html" class="card-link">
+            <div class="card">
+                <h2>Partidas</h2>
+                <p id="total-partidas">—</p>
+            </div>
+        </a>
+
+        <a href="escalacao.html" class="card-link">
+            <div class="card">
+                <h2>Atletas</h2>
+                <p id="total-atletas">—</p>
+            </div>
+        </a>
+
+        <button type="button" id="btn-nova-partida" onclick="window.location.href='nova-partida.html'">
+            Nova Partida
+        </button>
+
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="active" aria-label="Início">🏠</a>
+        <a href="historico.html" aria-label="Histórico">📋</a>
+        <a href="nova-partida.html" aria-label="Nova partida">➕</a>
+        <a href="estatisticas.html" aria-label="Estatísticas">📊</a>
+        <a href="relatorio.html" aria-label="Relatório">📄</a>
+    </nav>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

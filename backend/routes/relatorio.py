@@ -1,0 +1,123 @@
+import io
+from flask import Blueprint, send_file
+from flask_jwt_extended import jwt_required
+from reportlab.lib.pagesizes import A4
+from reportlab.lib import colors
+from reportlab.lib.units import cm
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+
+from models import Partida, Scout, Escalacao
+from auth_utils import verificar_dono
+
+relatorio_bp = Blueprint("relatorio", __name__)
+
+NOMES_FUNDAMENTO = {"saque": "Saque", "ataque": "Ataque", "recepcao": "Recepção", "bloqueio": "Bloqueio"}
+
+
+def montar_estatisticas(partida_id):
+    """Mesma lógica da rota /estatisticas, reaproveitada aqui pra montar o PDF."""
+    eventos = Scout.query.filter_by(partida_id=partida_id).all()
+    escalacao = Escalacao.query.filter_by(partida_id=partida_id).all()
+    time_do_atleta = {e.atleta_id: e.time for e in escalacao}
+
+    fundamentos_base = ["saque", "ataque", "recepcao", "bloqueio"]
+
+    def novo_contador():
+        return {"total": 0, "ponto": 0, "acerto": 0, "erro": 0}
+
+    def calcular_pct(c):
+        c["pct_acerto"] = 0 if c["total"] == 0 else round((c["ponto"] + c["acerto"]) / c["total"] * 100, 1)
+        return c
+
+    times = {
+        "1": {"geral": {f: novo_contador() for f in fundamentos_base}, "por_atleta": {}},
+        "2": {"geral": {f: novo_contador() for f in fundamentos_base}, "por_atleta": {}},
+    }
+
+    for evento in eventos:
+        time = time_do_atleta.get(evento.atleta_id, "1")
+        bloco = times[time]
+        bloco["geral"][evento.fundamento]["total"] += 1
+        bloco["geral"][evento.fundamento][evento.resultado] += 1
+
+        atleta_id = evento.atleta_id
+        if atleta_id not in bloco["por_atleta"]:
+            bloco["por_atleta"][atleta_id] = {"nome": evento.atleta.nome, "pontos": 0}
+        if evento.resultado == "ponto":
+            bloco["por_atleta"][atleta_id]["pontos"] += 1
+
+    for time in ("1", "2"):
+        for f in fundamentos_base:
+            calcular_pct(times[time]["geral"][f])
+        times[time]["por_atleta"] = sorted(
+            times[time]["por_atleta"].values(), key=lambda a: a["pontos"], reverse=True
+        )
+
+    return times
+
+
+# relatorio.html -> botão "Gerar PDF" (e "PDF Partida" no scout.html)
+@relatorio_bp.route("/api/partidas/<int:partida_id>/relatorio-pdf", methods=["GET"])
+@jwt_required()
+def gerar_relatorio_pdf(partida_id):
+    partida = Partida.query.get_or_404(partida_id)
+    verificar_dono(partida.usuario_id)
+
+    stats = montar_estatisticas(partida_id)
+
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=2 * cm, bottomMargin=2 * cm)
+    estilos = getSampleStyleSheet()
+    elementos = []
+
+    titulo_estilo = ParagraphStyle("Titulo", parent=estilos["Title"], fontSize=18)
+    elementos.append(Paragraph(f"{partida.equipe} x {partida.adversario}", titulo_estilo))
+    elementos.append(Paragraph(
+        f"Campeonato: {partida.campeonato or '—'} | "
+        f"Data: {partida.data_partida.strftime('%d/%m/%Y')} | "
+        f"Status: {'Finalizada' if partida.status == 'finalizada' else 'Em andamento'}",
+        estilos["Normal"],
+    ))
+    elementos.append(Spacer(1, 0.8 * cm))
+
+    nomes_time = {"1": partida.equipe, "2": partida.adversario}
+
+    for time in ("1", "2"):
+        elementos.append(Paragraph(f"Time {time} — {nomes_time[time]}", estilos["Heading2"]))
+
+        linhas = [["Fundamento", "Total", "Pontos", "Erros", "% Acerto"]]
+        for f, dados in stats[time]["geral"].items():
+            linhas.append([NOMES_FUNDAMENTO[f], dados["total"], dados["ponto"], dados["erro"], f"{dados['pct_acerto']}%"])
+
+        tabela = Table(linhas, colWidths=[5 * cm, 2.3 * cm, 2.3 * cm, 2.3 * cm, 2.8 * cm])
+        tabela.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#16294F")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CCCCCC")),
+            ("ALIGN", (1, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ]))
+        elementos.append(tabela)
+        elementos.append(Spacer(1, 0.4 * cm))
+
+        if stats[time]["por_atleta"]:
+            destaques = ", ".join(f"{a['nome']} ({a['pontos']} pts)" for a in stats[time]["por_atleta"][:5])
+            elementos.append(Paragraph(f"<b>Pontuadoras:</b> {destaques}", estilos["Normal"]))
+        else:
+            elementos.append(Paragraph("<b>Pontuadoras:</b> nenhum evento registrado", estilos["Normal"]))
+
+        elementos.append(Spacer(1, 0.8 * cm))
+
+    doc.build(elementos)
+    buffer.seek(0)
+
+    nome_arquivo = f"relatorio_{partida.equipe}_x_{partida.adversario}.pdf".replace(" ", "_")
+
+    return send_file(
+        buffer,
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=nome_arquivo,
+    )

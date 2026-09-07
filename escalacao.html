@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Escalação · Scout Vôlei</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main>
+
+        <h1>Escalação</h1>
+
+        <!-- Cadastro rápido de uma nova jogadora -->
+        <div class="card">
+            <h2>Cadastrar jogadora</h2>
+            <form id="form-cadastro-atleta">
+                <input type="text" id="atleta-nome" name="nome" placeholder="Nome" required>
+                <input type="number" id="atleta-numero" name="numero" placeholder="Número (opcional)">
+                <input type="text" id="atleta-posicao" name="posicao" placeholder="Posição (opcional)">
+                <button type="submit" class="btn-blue">+ Adicionar jogadores</button>
+            </form>
+        </div>
+
+        <p class="detalhe">Marque de qual time cada jogador é <strong>nesta partida</strong>.</p>
+
+        <!-- Lista de jogadoras vem da API. Cada linha tem 3 opções: Time 1 / Time 2 / Não joga -->
+        <form id="form-escalacao">
+
+            <div id="lista-jogadoras">
+                <p>Carregando jogadores...</p>
+            </div>
+
+            <button type="submit">Iniciar Partida</button>
+
+        </form>
+
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

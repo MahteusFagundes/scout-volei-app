@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Criar conta · Scout Vôlei</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pagina-login">
+
+    <main class="login">
+
+        <h1>Criar conta</h1>
+
+        <form id="form-cadastro">
+
+            <input type="text" id="cadastro-nome" name="nome" placeholder="Seu nome" required>
+            <input type="email" id="cadastro-email" name="email" placeholder="E-mail" autocomplete="email" required>
+            <input type="password" id="cadastro-senha" name="senha" placeholder="Senha" autocomplete="new-password" required>
+            <input type="password" id="cadastro-confirmar-senha" placeholder="Confirmar senha" autocomplete="new-password" required>
+
+            <p class="detalhe">Isso é usado caso você esqueça a senha no futuro.</p>
+            <input type="text" id="cadastro-pergunta" name="pergunta_seguranca" placeholder="Pergunta de segurança (ex: nome do seu primeiro time?)" required>
+            <input type="text" id="cadastro-resposta" name="resposta_seguranca" placeholder="Resposta" required>
+
+            <button type="submit">Criar conta</button>
+
+        </form>
+
+        <p class="link-secundario"><a href="index.html">Já tenho conta — fazer login</a></p>
+
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

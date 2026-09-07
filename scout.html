@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Scout · Scout Vôlei</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <main>
+
+        <h1>Scout</h1>
+
+        <p>Set atual: <strong id="set-atual">1</strong></p>
+
+        <form id="form-scout">
+
+            <label for="jogadora" class="sr-only">Jogadora</label>
+            <select id="jogadora" name="jogadora" required>
+                <option value="">Carregando jogadoras...</option>
+            </select>
+
+            <label for="fundamento" class="sr-only">Fundamento</label>
+            <select id="fundamento" name="fundamento" required>
+                <option value="saque">Saque</option>
+                <option value="ataque">Ataque</option>
+                <option value="recepcao">Recepção</option>
+                <option value="bloqueio">Bloqueio</option>
+            </select>
+
+            <label for="tipo" class="sr-only">Tipo</label>
+            <select id="tipo" name="tipo">
+                <option value="">Tipo (opcional)</option>
+            </select>
+
+            <label for="resultado" class="sr-only">Resultado</label>
+            <select id="resultado" name="resultado" required>
+                <option value="ponto">Ponto</option>
+                <option value="acerto">Acerto</option>
+                <option value="erro">Erro</option>
+            </select>
+
+            <button type="submit">Registrar</button>
+
+        </form>
+
+        <button type="button" id="btn-mais-acoes" class="btn-ghost">··· Mais Ações</button>
+
+        <h2>Contagem da partida</h2>
+        <div id="contador-scout" class="stats-grid"></div>
+
+        <div id="ultimo-registro"></div>
+
+    </main>
+
+    <!-- Painel "Mais Ações" — mostrado/escondido via JS (classe .is-open) -->
+    <div class="modal-overlay is-hidden" id="sheet-mais-acoes">
+        <div class="action-sheet">
+            <h2>Mais Ações</h2>
+            <button type="button" id="btn-proximo-set">⏭ Próximo Set</button>
+            <button type="button" id="btn-whatsapp">📱 WhatsApp</button>
+            <button type="button" id="btn-pdf-partida">📄 PDF Partida</button>
+            <button type="button" id="btn-zerar-set">🔄 Zerar Set</button>
+            <button type="button" id="btn-zerar-partida">🔄 Zerar Partida</button>
+            <button type="button" class="destructive" id="btn-finalizar-jogo">🏁 Finalizar Jogo</button>
+            <button type="button" class="close" id="btn-fechar-sheet">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal de confirmação "Finalizar Jogo" -->
+    <div class="modal-overlay is-hidden" id="modal-finalizar">
+        <div class="modal-card">
+            <h2>Finalizar Jogo</h2>
+            <p>Encerrar a partida <strong id="modal-partida-nome">—</strong></p>
+            <p id="modal-partida-sets">Sets: —</p>
+            <div class="modal-actions">
+                <button type="button" class="cancel" id="btn-cancelar-finalizar">Cancelar</button>
+                <button type="button" class="confirm" id="btn-confirmar-finalizar">✅ Finalizar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

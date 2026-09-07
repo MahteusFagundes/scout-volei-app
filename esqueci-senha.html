@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Recuperar senha · Scout Vôlei</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="pagina-login">
+
+    <main class="login">
+
+        <h1>Recuperar senha</h1>
+
+        <!-- Passo 1: informar o e-mail -->
+        <form id="form-buscar-pergunta">
+            <input type="email" id="email-recuperacao" name="email" placeholder="Seu e-mail de login" required>
+            <button type="submit">Continuar</button>
+        </form>
+
+        <!-- Passo 2: aparece depois que a pergunta é encontrada -->
+        <form id="form-redefinir-senha" class="is-hidden">
+            <p id="texto-pergunta" class="detalhe"></p>
+            <input type="text" id="resposta-seguranca" name="resposta" placeholder="Sua resposta" required>
+            <input type="password" id="nova-senha" name="nova_senha" placeholder="Nova senha" required>
+            <button type="submit">Redefinir senha</button>
+        </form>
+
+        <p class="link-secundario"><a href="index.html">Voltar para o login</a></p>
+
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

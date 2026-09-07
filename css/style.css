@@ -1,0 +1,885 @@
+/* ======================================================================
+   SCOUT VÔLEI — Design System
+   Inspirado no placar/scout de quadra: fundo azul-marinho de ginásio,
+   cartões "vidro" translúcidos e botões-pílula coloridos por ação.
+   ====================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    /* --- Cor: quadra à noite ------------------------------------------- */
+    --bg-deep:      #070D1C;
+    --bg-court:     #0D1B33;
+    --bg-court-2:   #122548;
+
+    --glass-bg:     rgba(20, 38, 71, 0.55);
+    --glass-bg-2:   rgba(26, 48, 88, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-blur:   14px;
+
+    --line-blue:    #2E5FA3;   /* linha de quadra */
+    --line-pink:    #E76B9E;   /* linha de rali, do print */
+
+    /* Ações do scout (cada fundamento tem sua cor, como no placar) */
+    --c-green:      #21C17C;   /* ponto / acerto */
+    --c-green-deep: #148F5A;
+    --c-red:        #E5514C;   /* erro */
+    --c-red-deep:   #B93430;
+    --c-yellow:     #F2B33D;   /* ace / atenção */
+    --c-yellow-deep:#C98A15;
+    --c-blue:       #3E8EDE;   /* bloqueio / info */
+    --c-blue-deep:  #2668AC;
+    --c-orange:     #FF8A3D;   /* ação principal / finalizar */
+    --c-orange-deep:#E6631A;
+
+    --text-primary: #F3F6FB;
+    --text-muted:   #93A2BB;
+    --text-faint:   #5E6E8C;
+
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --radius-pill: 999px;
+
+    --shadow-glass: 0 10px 34px rgba(0, 0, 0, 0.40);
+    --shadow-pop:   0 16px 46px rgba(0, 0, 0, 0.55);
+
+    --font-display: 'Oswald', 'Arial Narrow', sans-serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+
+    /* Espaço reservado pra área de "notch"/barra de gestos em celulares com tela cheia */
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top:    env(safe-area-inset-top, 0px);
+}
+
+/* ======================================================================
+   RESET / BASE
+   ====================================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+
+body {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(1100px 500px at 15% -10%, rgba(62, 142, 222, 0.18), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(255, 138, 61, 0.10), transparent 55%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 64px),
+        linear-gradient(180deg, var(--bg-court) 0%, var(--bg-deep) 100%);
+    background-attachment: fixed;
+    padding: calc(28px + var(--safe-top)) 20px calc(110px + var(--safe-bottom));
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-primary);
+}
+
+h1 {
+    font-size: 1.7rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+h1::before {
+    content: "";
+    width: 6px;
+    height: 22px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, var(--c-orange), var(--c-orange-deep));
+    display: inline-block;
+}
+
+h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+p { color: var(--text-muted); }
+
+/* ======================================================================
+   BOTÕES
+   ====================================================================== */
+button {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: 0.01em;
+    color: var(--text-primary);
+    background: linear-gradient(180deg, var(--c-orange), var(--c-orange-deep));
+    border: none;
+    border-radius: var(--radius-pill);
+    padding: 14px 26px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 138, 61, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    width: 100%;
+    margin-top: 8px;
+}
+
+button:hover   { filter: brightness(1.08); transform: translateY(-1px); }
+button:active  { transform: translateY(0); filter: brightness(0.95); }
+button:focus-visible {
+    outline: 2px solid var(--c-yellow);
+    outline-offset: 3px;
+}
+
+/* Variantes de cor — aplique junto com "button", ex:
+   <button class="btn-green">Acerto</button> */
+.btn-green   { background: linear-gradient(180deg, var(--c-green), var(--c-green-deep));  box-shadow: 0 8px 20px rgba(33,193,124,0.28); }
+.btn-red     { background: linear-gradient(180deg, var(--c-red), var(--c-red-deep));       box-shadow: 0 8px 20px rgba(229,81,76,0.28); }
+.btn-yellow  { background: linear-gradient(180deg, var(--c-yellow), var(--c-yellow-deep)); box-shadow: 0 8px 20px rgba(242,179,61,0.28); color: #241804; }
+.btn-blue    { background: linear-gradient(180deg, var(--c-blue), var(--c-blue-deep));     box-shadow: 0 8px 20px rgba(62,142,222,0.28); }
+
+.btn-ghost {
+    background: var(--glass-bg-2);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    color: var(--text-muted);
+}
+.btn-ghost:hover { color: var(--text-primary); }
+
+/* Grade de botões de fundamento (Saque / Ataque / Recepção / Bloqueio) */
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+}
+.actions-grid button { margin-top: 0; border-radius: var(--radius-md); }
+
+/* ======================================================================
+   CAMPOS DE FORMULÁRIO
+   ====================================================================== */
+input, select {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder { color: var(--text-faint); }
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--c-blue);
+    box-shadow: 0 0 0 3px rgba(62, 142, 222, 0.22);
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                       linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) center, calc(100% - 14px) center;
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+}
+
+select option { background: var(--bg-court-2); color: var(--text-primary); }
+
+label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+label:hover { border-color: rgba(255,255,255,0.18); }
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--c-orange);
+}
+
+input[type="date"] { color-scheme: dark; }
+
+/* ======================================================================
+   LOGIN (index.html)
+   ====================================================================== */
+body.pagina-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+main.login {
+    width: 100%;
+    max-width: 380px;
+    background: var(--glass-bg-2);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-glass);
+    padding: 40px 30px;
+    display: flex;
+    flex-direction: column;
+}
+
+main.login h1 {
+    justify-content: center;
+    text-align: center;
+    font-size: 1.6rem;
+    border-bottom: none;
+    margin-bottom: 30px;
+}
+main.login h1::before { display: none; }
+
+main.login::before {
+    content: "🏐";
+    display: block;
+    text-align: center;
+    font-size: 2.4rem;
+    margin-bottom: 6px;
+}
+
+.link-secundario {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.link-secundario a {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-decoration: underline;
+}
+.link-secundario a:hover { color: var(--text-primary); }
+
+/* ======================================================================
+   CARDS (dashboard.html)
+   ====================================================================== */
+.card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-glass);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14), transparent 40%);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+.card:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.16); }
+
+.card h2 { color: var(--text-primary); margin-bottom: 4px; }
+
+/* ======================================================================
+   PAINEL "MAIS AÇÕES" / MENU FLUTUANTE
+   Aplique em um <div class="action-sheet"> contendo os botões
+   ====================================================================== */
+.action-sheet {
+    max-width: 340px;
+    margin: 40px auto;
+    background: linear-gradient(180deg, rgba(30,56,102,0.85), rgba(18,37,73,0.9));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
+    padding: 20px;
+}
+
+.action-sheet h2 {
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.action-sheet button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    box-shadow: none;
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+    font-weight: 500;
+}
+.action-sheet button:hover { background: rgba(255,255,255,0.09); }
+
+.action-sheet button.destructive {
+    background: linear-gradient(180deg, var(--c-orange), var(--c-orange-deep));
+    box-shadow: 0 8px 20px rgba(255,138,61,0.28);
+    font-weight: 600;
+}
+
+.action-sheet button.close { background: transparent; border: none; text-align: center; justify-content: center; color: var(--text-muted); }
+
+/* ======================================================================
+   MODAL DE CONFIRMAÇÃO (ex.: "Finalizar Jogo")
+   Estrutura: .modal-overlay > .modal-card > .modal-actions
+   ====================================================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 9, 20, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #F5F7FA;
+    color: #14213D;
+    border-radius: var(--radius-lg);
+    padding: 26px 24px;
+    box-shadow: var(--shadow-pop);
+    text-align: center;
+}
+
+.modal-card h2 {
+    font-family: var(--font-display);
+    color: #14213D;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+}
+
+.modal-card p { color: #5B6B85; font-size: 0.92rem; margin-bottom: 4px; }
+.modal-card strong { color: #14213D; }
+
+.modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.modal-actions button {
+    margin-top: 0;
+    padding: 13px 18px;
+    border-radius: var(--radius-pill);
+}
+
+.modal-actions .cancel {
+    background: #E7EBF2;
+    color: #5B6B85;
+    box-shadow: none;
+}
+
+.modal-actions .confirm {
+    background: linear-gradient(180deg, var(--c-green), var(--c-green-deep));
+    box-shadow: 0 8px 20px rgba(33,193,124,0.30);
+}
+
+/* ======================================================================
+   ESTATÍSTICAS
+   ====================================================================== */
+h1 + p, h1 ~ p {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 15px 18px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 ~ p::after {
+    content: "›";
+    color: var(--text-faint);
+    font-size: 1.2rem;
+}
+
+/* ======================================================================
+   HISTÓRICO — lista de partidas
+   ====================================================================== */
+ul {
+    list-style: none;
+}
+
+li {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-left: 4px solid var(--c-blue);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    color: var(--text-primary);
+    font-weight: 500;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
+
+/* ======================================================================
+   BARRA INFERIOR (opcional — dock de navegação, como no print)
+   Aplique em <nav class="bottom-nav"><a>...</a>...</nav>
+   ====================================================================== */
+.bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + var(--safe-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    background: rgba(15, 28, 54, 0.85);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    padding: 8px;
+    box-shadow: var(--shadow-glass);
+    z-index: 50;
+    max-width: calc(100vw - 24px);
+}
+
+.bottom-nav a {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.bottom-nav a:hover,
+.bottom-nav a.active {
+    background: linear-gradient(180deg, var(--c-orange), var(--c-orange-deep));
+    color: #fff;
+}
+
+/* ======================================================================
+   UTILITÁRIOS
+   ====================================================================== */
+.sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.is-hidden { display: none !important; }
+
+.card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ======================================================================
+   ÚLTIMO REGISTRO DO SCOUT — confirmação visual + desfazer
+   ====================================================================== */
+#ultimo-registro {
+    margin-top: 6px;
+    margin-bottom: 20px;
+}
+
+.evento-scout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--glass-bg);
+    border-left: 4px solid var(--c-blue);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    animation: entrada-evento 0.25s ease;
+}
+
+.evento-scout.resultado-ponto  { border-left-color: var(--c-green); }
+.evento-scout.resultado-acerto { border-left-color: var(--c-blue); }
+.evento-scout.resultado-erro   { border-left-color: var(--c-red); }
+
+.evento-scout .texto-evento {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.evento-scout .texto-evento .badge-resultado {
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    margin-left: 6px;
+}
+.evento-scout.resultado-ponto  .badge-resultado { background: rgba(33,193,124,0.2); color: var(--c-green); }
+.evento-scout.resultado-acerto .badge-resultado { background: rgba(62,142,222,0.2); color: var(--c-blue); }
+.evento-scout.resultado-erro   .badge-resultado { background: rgba(229,81,76,0.2); color: var(--c-red); }
+
+.evento-scout .btn-desfazer {
+    width: auto;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    padding: 8px 14px;
+    margin: 0;
+    box-shadow: none;
+}
+.evento-scout .btn-desfazer:hover { background: var(--c-red); color: #fff; border-color: var(--c-red); }
+
+@keyframes entrada-evento {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ======================================================================
+   ESCALAÇÃO — seleção de time por jogadora
+   ====================================================================== */
+.jogadora-time-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+    margin-bottom: 10px;
+}
+
+.jogadora-time-row .nome-jogadora {
+    font-weight: 500;
+    color: var(--text-primary);
+    flex: 1;
+    min-width: 100px;
+}
+
+.jogadora-time-row .opcoes-time {
+    display: flex;
+    gap: 6px;
+}
+
+.jogadora-time-row .opcoes-time label {
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.jogadora-time-row .opcoes-time input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin-right: 4px;
+}
+
+.stats-coluna-time h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 1rem;
+    color: var(--text-primary);
+    margin: 22px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--glass-border);
+}
+
+/* ======================================================================
+   HISTÓRICO — botão de excluir
+   ====================================================================== */
+.item-partida {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.item-partida .info-partida {
+    flex: 1;
+    cursor: pointer;
+}
+
+.btn-excluir {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(229, 81, 76, 0.15);
+    border: 1px solid rgba(229, 81, 76, 0.4);
+    color: var(--c-red);
+    font-size: 1rem;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+.btn-excluir:hover { background: var(--c-red); color: #fff; }
+
+.btn-editar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: rgba(62, 142, 222, 0.15);
+    border: 1px solid rgba(62, 142, 222, 0.4);
+    color: var(--c-blue);
+    font-size: 0.95rem;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+.btn-editar:hover { background: var(--c-blue); color: #fff; }
+
+.btn-reabrir {
+    width: auto;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background: rgba(33, 193, 124, 0.15);
+    border: 1px solid rgba(33, 193, 124, 0.4);
+    color: var(--c-green);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 8px 12px;
+    margin: 0;
+    box-shadow: none;
+    white-space: nowrap;
+}
+.btn-reabrir:hover { background: var(--c-green); color: #fff; }
+
+.bloco-tipos {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+}
+
+.bloco-tipos h4 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.bloco-tipos .linha-tipo {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    padding: 5px 0;
+    border-top: 1px solid var(--glass-border);
+}
+.bloco-tipos .linha-tipo:first-of-type { border-top: none; }
+
+.bloco-tipos .linha-tipo .pct {
+    font-weight: 600;
+    color: var(--c-orange);
+}
+
+/* ======================================================================
+   ESTATÍSTICAS — cards por fundamento e por atleta
+   ====================================================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.stat-fundamento {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-fundamento .nome {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.stat-fundamento .pct {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--c-green);
+    line-height: 1;
+}
+
+.stat-fundamento .pct.baixo  { color: var(--c-red); }
+.stat-fundamento .pct.medio  { color: var(--c-yellow); }
+
+.stat-fundamento .detalhe {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    margin-top: 6px;
+}
+
+.atleta-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+
+.atleta-card .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.atleta-card .cabecalho .nome {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.atleta-card .cabecalho .pontos {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--c-orange);
+}
+
+.atleta-card .linha-fundamento {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    padding: 4px 0;
+    border-top: 1px solid var(--glass-border);
+}
+
+.atleta-card .linha-fundamento .pct {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ======================================================================
+   RESPONSIVO — TABLET E TELAS LARGAS (a partir de 700px)
+   ====================================================================== */
+@media (min-width: 700px) {
+    body { padding: 40px 60px 120px; max-width: 900px; margin: 0 auto; }
+
+    .actions-grid { grid-template-columns: repeat(4, 1fr); }
+
+    /* Cards de fundamento (Estatísticas, contador do Scout) ganham mais fôlego */
+    .stats-grid { grid-template-columns: repeat(4, 1fr); }
+
+    /* Dentro das colunas Time 1/Time 2 o espaço já está pela metade, então
+       mantém 2 colunas ali para os cards não ficarem espremidos */
+    .stats-coluna-time .stats-grid { grid-template-columns: repeat(2, 1fr); }
+
+    /* As duas colunas de Time 1 / Time 2 lado a lado, em vez de empilhadas */
+    #main-estatisticas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 32px;
+        align-content: start;
+    }
+    #main-estatisticas > h1,
+    #main-estatisticas > p#titulo-partida {
+        grid-column: 1 / -1;
+    }
+
+    /* Lista de jogadoras da escalação em 2 colunas */
+    #lista-jogadoras {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    #lista-jogadoras .jogadora-time-row { margin-bottom: 0; }
+
+    /* Os dois cards do dashboard lado a lado (só na tela do dashboard) */
+    #main-dashboard {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        align-content: start;
+    }
+    #main-dashboard > h1,
+    #main-dashboard > #btn-nova-partida {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ======================================================================
+   RESPONSIVO — CELULARES PEQUENOS (até 380px de largura)
+   ====================================================================== */
+@media (max-width: 380px) {
+    body { padding-left: 14px; padding-right: 14px; }
+
+    h1 { font-size: 1.45rem; }
+
+    .stat-fundamento .pct { font-size: 1.6rem; }
+
+    .jogadora-time-row .opcoes-time label { padding: 7px 9px; font-size: 0.75rem; }
+
+    .bottom-nav a { width: 40px; height: 40px; font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}
