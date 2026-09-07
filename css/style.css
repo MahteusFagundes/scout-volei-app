@@ -543,11 +543,23 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
 
 /* --- Cores separadas para os times no Painel --- */
 .btn-time1 { background-color: #3b82f6; } /* Azul para o SEU TIME */
-.btn-time2 { background-color: #64748b; } /* Cinza escuro para o ADVERSÁRIO */
+.btn-time2 { background-color: #be123c; } /* Vermelho escuro para o ADVERSÁRIO */
 .titulo-time { 
     grid-column: 1 / -1; /* Ocupa a linha toda */
     font-size: 12px; color: #94a3b8; font-weight: bold; 
     margin-top: 10px; margin-bottom: -5px; 
+}
+
+/* Estilo do pequeno contador de sets */
+.sets-vencidos {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 8px;
+}
+.sets-vencidos span {
+    font-weight: bold;
+    color: #ffffff;
+    font-size: 16px;
 }
 .divisor { font-size: 20px; font-weight: bold; color: #64748b; }
 #set-atual-visor { font-size: 14px; color: #fff; }

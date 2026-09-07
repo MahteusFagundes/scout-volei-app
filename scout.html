@@ -19,6 +19,7 @@
                     <span id="placar-equipe">0</span>
                     <button class="btn-ajuste" data-alvo="placar-equipe" data-acao="mais">+</button>
                 </div>
+                <div class="sets-vencidos">Sets: <span id="sets-equipe">0</span></div>
             </div>
             
             <div class="divisor">
@@ -33,6 +34,7 @@
                     <span id="placar-adversario">0</span>
                     <button class="btn-ajuste" data-alvo="placar-adversario" data-acao="mais">+</button>
                 </div>
+                <div class="sets-vencidos">Sets: <span id="sets-adversario">0</span></div>
             </div>
         </div>
 
@@ -65,12 +67,29 @@
 
     </main>
 
-    <!-- Menus inferiores ocultos mantidos para compatibilidade -->
+    <!-- Menu de Opções -->
     <div id="sheet-mais-acoes" class="is-hidden">
         <div class="sheet-content">
-            <button type="button" id="btn-proximo-set">Fechar Set / Próximo Set</button>
+            <button type="button" id="btn-proximo-set" class="btn-blue">Fechar Set Atual</button>
+            <button type="button" id="btn-pdf-partida">📄 Relatório / PDF</button>
+            <button type="button" id="btn-whatsapp">📱 Compartilhar WhatsApp</button>
+            <button type="button" id="btn-zerar-set">Zerar Set Atual</button>
             <button type="button" id="btn-finalizar-jogo" class="btn-red">Finalizar Partida</button>
             <button type="button" id="btn-fechar-sheet">Voltar ao Jogo</button>
+        </div>
+    </div>
+
+    <!-- Modal para Finalizar -->
+    <div id="modal-finalizar" class="is-hidden modal-overlay">
+        <div class="modal-box">
+            <h2>Finalizar Partida?</h2>
+            <p id="modal-partida-nome"></p>
+            <p id="modal-partida-sets"></p>
+            <p class="detalhe">Nenhum novo ponto poderá ser registrado.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button type="button" id="btn-cancelar-finalizar">Cancelar</button>
+                <button type="button" id="btn-confirmar-finalizar" class="btn-red">Sim, Finalizar</button>
+            </div>
         </div>
     </div>
 
