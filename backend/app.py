@@ -26,6 +26,10 @@ def create_app():
     app.register_blueprint(scout_bp)
     app.register_blueprint(relatorio_bp)
 
+    @app.route('/')
+    def health_check():
+        return {"status": "ok", "mensagem": "API do Scout Vôlei online!"}, 200
+
     return app
 
 
