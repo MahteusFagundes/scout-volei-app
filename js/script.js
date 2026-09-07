@@ -565,158 +565,147 @@ if (placarEquipeEl) {
     document.querySelectorAll('.btn-resultado').forEach(botao => {
         botao.addEventListener('click', async () => {
             const resultado = botao.dataset.val;
-            const btnMaisAcoes   = document.getElementById('btn-mais-acoes');
-            const sheetMaisAcoes = document.getElementById('sheet-mais-acoes');
-            const btnFecharSheet = document.getElementById('btn-fechar-sheet');
-            const btnProximoSet  = document.getElementById('btn-proximo-set');
-            const btnZerarSet    = document.getElementById('btn-zerar-set');
-            const btnZerarPartida = document.getElementById('btn-zerar-partida');
-            const btnWhatsapp    = document.getElementById('btn-whatsapp');
-            const btnPdfPartida  = document.getElementById('btn-pdf-partida');
-            const btnFinalizar   = document.getElementById('btn-finalizar-jogo');
-            const modalFinalizar = document.getElementById('modal-finalizar');
+            const partidaId = sessionStorage.getItem('partida_id');
 
-            btnMaisAcoes?.addEventListener('click', () => sheetMaisAcoes.classList.remove('is-hidden'));
-            btnFecharSheet?.addEventListener('click', () => sheetMaisAcoes.classList.add('is-hidden'));
+            if (!partidaId) { alert('Nenhuma partida em andamento.'); return; }
+            if (!atletaSelecionada || !fundamentoSelecionado) {
+                alert('Faltou algo! Selecione 1 Jogadora e 1 Fundamento primeiro.');
+                return;
+            }
 
-            btnProximoSet?.addEventListener('click', async () => {
-                const partidaId = sessionStorage.getItem('partida_id');
-                if (!partidaId) return;
+            const botaoAtleta = document.querySelector(`.btn-atleta[data-id="${atletaSelecionada}"]`);
+            const timeDaJogadora = botaoAtleta ? botaoAtleta.dataset.time : '1';
 
-                const setNumero = getSetAtual();
-                const ptsEquipe = parseInt(placarEquipeEl.innerText);
-                const ptsAdversario = parseInt(placarAdversarioEl.innerText);
+            if (resultado === 'ponto') {
+                if (timeDaJogadora === '1') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+                else placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+            } else if (resultado === 'erro') {
+                if (timeDaJogadora === '1') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+                else placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+            }
 
-                if (ptsEquipe === 0 && ptsAdversario === 0) {
-                    alert('Placar está 0 a 0. Não há nada para fechar.');
-                    return;
-                }
+            const dadosEnvio = {
+                jogadora: Number(atletaSelecionada),
+                fundamento: fundamentoSelecionado,
+                tipo: null,
+                resultado,
+                set_numero: getSetAtual()
+            };
 
-                try {
-                    const resposta = await fetch(`${API_URL}/partidas/${partidaId}/sets`, {
-                        method: 'POST',
-                        headers: authHeaders(),
-                        body: JSON.stringify({ numero: setNumero, pontos_equipe: ptsEquipe, pontos_adversario: ptsAdversario })
-                    });
+            atletaSelecionada = null;
+            fundamentoSelecionado = null;
+            document.querySelectorAll('.selecionado').forEach(b => b.classList.remove('selecionado'));
 
-                    if (!resposta.ok) {
-                        alert('Erro ao salvar o set.');
-                        return;
-                    }
-
-                    if (ptsEquipe > ptsAdversario) {
-                        setSetVencidos('equipe', getSetVencidos('equipe') + 1);
-                    } else {
-                        setSetVencidos('adversario', getSetVencidos('adversario') + 1);
-                    }
-
-                    placarEquipeEl.innerText = '0';
-                    placarAdversarioEl.innerText = '0';
-                    setSetAtual(setNumero + 1);
-                    sheetMaisAcoes.classList.add('is-hidden');
-                    alert(`Set ${setNumero} encerrado! Pode começar o próximo.`);
-
-                } catch (erro) {
-                    console.error(erro);
-                }
-            });
-
-            btnPdfPartida?.addEventListener('click', () => {
-                const partidaId = sessionStorage.getItem('partida_id');
-                if (partidaId) sessionStorage.setItem('partida_visualizada', partidaId);
-                window.location.href = 'relatorio.html';
-            });
-
-            btnWhatsapp?.addEventListener('click', () => {
-                const mensagem = encodeURIComponent(`Confira o scout da partida no Scout Vôlei! Set atual: ${getSetAtual()}`);
-                window.open(`https://wa.me/?text=${mensagem}`, '_blank');
-            });
-
-            btnFinalizar?.addEventListener('click', () => {
-                sheetMaisAcoes.classList.add('is-hidden');
-                modalFinalizar.classList.remove('is-hidden');
-            });
-
-            document.getElementById('btn-cancelar-finalizar')?.addEventListener('click', () => {
-                modalFinalizar.classList.add('is-hidden');
-            });
-
-            document.getElementById('btn-confirmar-finalizar')?.addEventListener('click', async () => {
-                const partidaId = sessionStorage.getItem('partida_id');
-                if (!partidaId) return;
-
-                try {
-                    const resposta = await fetch(`${API_URL}/partidas/${partidaId}/finalizar`, {
-                        method: 'PATCH',
-                        headers: authHeaders()
-                    });
-
-                    if (resposta.ok) {
-                        sessionStorage.removeItem('partida_id');
-                        window.location.href = 'historico.html';
-                    }
-                } catch (erro) {
-                    console.error(erro);
-                }
-            });
-
-            btnZerarSet?.addEventListener('click', async () => {
-                const partidaId = sessionStorage.getItem('partida_id');
-                if (!partidaId) return;
-
-                if (!confirm(`Apagar todos os eventos do set ${getSetAtual()}?`)) return;
-
-                try {
-                    const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout/set/${getSetAtual()}`, {
-                        method: 'DELETE',
-                        headers: authHeaders()
-                    });
-
-                    if (!resposta.ok) {
-                        alert('Não foi possível zerar o set.');
-                        return;
-                    }
-
-                    alert('Set zerado.');
-                    sheetMaisAcoes.classList.add('is-hidden');
-
-                } catch (erro) {
-                    alert('Não foi possível conectar ao servidor.');
-                    console.error(erro);
-                }
-            });
-
-            btnZerarPartida?.addEventListener('click', async () => {
-                const partidaId = sessionStorage.getItem('partida_id');
-                if (!partidaId) return;
-
-                if (!confirm('Apagar TODOS os eventos desta partida? Essa ação não pode ser desfeita.')) return;
-
-                try {
-                    const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
-                        method: 'DELETE',
-                        headers: authHeaders()
-                    });
-
-                    if (!resposta.ok) {
-                        alert('Não foi possível zerar a partida.');
-                        return;
-                    }
-
-                    setSetAtual(1);
-                    setSetVencidos('equipe', 0);
-                    setSetVencidos('adversario', 0);
-                    placarEquipeEl.innerText = '0';
-                    placarAdversarioEl.innerText = '0';
-                    alert('Partida zerada.');
-                    sheetMaisAcoes.classList.add('is-hidden');
-
-                } catch (erro) {
-                    alert('Não foi possível conectar ao servidor.');
-                    console.error(erro);
-                }
-            });
+            try {
+                await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(dadosEnvio)
+                });
+            } catch (erro) {
+                console.error('Erro de conexão ao salvar evento:', erro);
+            }
         });
+    });
+
+    document.querySelectorAll('.btn-ajuste').forEach(botao => {
+        botao.addEventListener('click', () => {
+            const alvo = document.getElementById(botao.dataset.alvo);
+            const valor = parseInt(alvo.innerText);
+            if (botao.dataset.acao === 'mais') alvo.innerText = valor + 1;
+            if (botao.dataset.acao === 'menos' && valor > 0) alvo.innerText = valor - 1;
+        });
+    });
+
+    const btnMaisAcoes = document.getElementById('btn-mais-acoes');
+    const sheetMaisAcoes = document.getElementById('sheet-mais-acoes');
+    const btnFecharSheet = document.getElementById('btn-fechar-sheet');
+    const btnProximoSet = document.getElementById('btn-proximo-set');
+    const btnPdfPartida = document.getElementById('btn-pdf-partida');
+    const btnFinalizar = document.getElementById('btn-finalizar-jogo');
+    const modalFinalizar = document.getElementById('modal-finalizar');
+    const btnWhatsapp = document.getElementById('btn-whatsapp');
+
+    btnMaisAcoes?.addEventListener('click', () => sheetMaisAcoes.classList.remove('is-hidden'));
+    btnFecharSheet?.addEventListener('click', () => sheetMaisAcoes.classList.add('is-hidden'));
+
+    btnProximoSet?.addEventListener('click', async () => {
+        const partidaId = sessionStorage.getItem('partida_id');
+        if (!partidaId) return;
+
+        const setNumero = getSetAtual();
+        const ptsEquipe = parseInt(placarEquipeEl.innerText);
+        const ptsAdversario = parseInt(placarAdversarioEl.innerText);
+
+        if (ptsEquipe === 0 && ptsAdversario === 0) {
+            alert('O placar está 0 a 0. Não há nada para fechar.');
+            return;
+        }
+
+        try {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/sets`, {
+                method: 'POST',
+                headers: authHeaders(),
+                body: JSON.stringify({ numero: setNumero, pontos_equipe: ptsEquipe, pontos_adversario: ptsAdversario })
+            });
+
+            if (!resposta.ok) { alert('Erro ao salvar o set no banco de dados.'); return; }
+
+            if (ptsEquipe > ptsAdversario) {
+                const sEq = document.getElementById('sets-equipe');
+                if (sEq) sEq.innerText = parseInt(sEq.innerText) + 1;
+            } else {
+                const sAdv = document.getElementById('sets-adversario');
+                if (sAdv) sAdv.innerText = parseInt(sAdv.innerText) + 1;
+            }
+
+            placarEquipeEl.innerText = '0';
+            placarAdversarioEl.innerText = '0';
+            setSetAtual(setNumero + 1);
+            if (setAtualVisor) setAtualVisor.textContent = `Set ${setNumero + 1}`;
+            sheetMaisAcoes.classList.add('is-hidden');
+            alert(`Set ${setNumero} encerrado com sucesso! Pode iniciar o próximo.`);
+        } catch (erro) {
+            console.error('Erro ao fechar o set:', erro);
+        }
+    });
+
+    btnPdfPartida?.addEventListener('click', () => {
+        const partidaId = sessionStorage.getItem('partida_id');
+        if (partidaId) sessionStorage.setItem('partida_visualizada', partidaId);
+        window.location.href = 'relatorio.html';
+    });
+
+    btnWhatsapp?.addEventListener('click', () => {
+        const mensagem = encodeURIComponent(`Confira o scout da partida no Scout Vôlei! Set atual: ${getSetAtual()}`);
+        window.open(`https://wa.me/?text=${mensagem}`, '_blank');
+    });
+
+    btnFinalizar?.addEventListener('click', () => {
+        sheetMaisAcoes.classList.add('is-hidden');
+        modalFinalizar.classList.remove('is-hidden');
+    });
+
+    document.getElementById('btn-cancelar-finalizar')?.addEventListener('click', () => {
+        modalFinalizar.classList.add('is-hidden');
+    });
+
+    document.getElementById('btn-confirmar-finalizar')?.addEventListener('click', async () => {
+        const partidaId = sessionStorage.getItem('partida_id');
+        if (!partidaId) return;
+
+        try {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/finalizar`, {
+                method: 'PATCH',
+                headers: authHeaders()
+            });
+            if (resposta.ok) {
+                sessionStorage.removeItem('partida_id');
+                window.location.href = 'historico.html';
+            }
+        } catch (erro) {
+            console.error('Erro ao finalizar partida:', erro);
+        }
     });
 }
 
