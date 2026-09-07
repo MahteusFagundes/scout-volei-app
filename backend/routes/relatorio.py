@@ -16,7 +16,7 @@ NOMES_FUNDAMENTO = {"saque": "Saque", "ataque": "Ataque", "recepcao": "Recepçã
 
 
 def montar_estatisticas(partida_id):
-    """Mesma lógica da rota /estatisticas, reaproveitada aqui pra montar o PDF."""
+    """Monta estatísticas gerais e detalhadas por atleta para o PDF."""
     eventos = Scout.query.filter_by(partida_id=partida_id).all()
     escalacao = Escalacao.query.filter_by(partida_id=partida_id).all()
     time_do_atleta = {e.atleta_id: e.time for e in escalacao}
@@ -38,18 +38,35 @@ def montar_estatisticas(partida_id):
     for evento in eventos:
         time = time_do_atleta.get(evento.atleta_id, "1")
         bloco = times[time]
+
+        # Computa no geral da equipe
         bloco["geral"][evento.fundamento]["total"] += 1
         bloco["geral"][evento.fundamento][evento.resultado] += 1
 
         atleta_id = evento.atleta_id
         if atleta_id not in bloco["por_atleta"]:
-            bloco["por_atleta"][atleta_id] = {"nome": evento.atleta.nome, "pontos": 0}
+            bloco["por_atleta"][atleta_id] = {
+                "nome": evento.atleta.nome,
+                "pontos": 0,
+                "fundamentos": {f: novo_contador() for f in fundamentos_base},
+            }
+
+        # Computa também no individual da atleta
+        fundamento = bloco["por_atleta"][atleta_id]["fundamentos"][evento.fundamento]
+        fundamento["total"] += 1
+        fundamento[evento.resultado] += 1
+
         if evento.resultado == "ponto":
             bloco["por_atleta"][atleta_id]["pontos"] += 1
 
     for time in ("1", "2"):
         for f in fundamentos_base:
             calcular_pct(times[time]["geral"][f])
+
+        for atleta in times[time]["por_atleta"].values():
+            for f in fundamentos_base:
+                calcular_pct(atleta["fundamentos"][f])
+
         times[time]["por_atleta"] = sorted(
             times[time]["por_atleta"].values(), key=lambda a: a["pontos"], reverse=True
         )
@@ -85,7 +102,9 @@ def gerar_relatorio_pdf(partida_id):
 
     for time in ("1", "2"):
         elementos.append(Paragraph(f"Time {time} — {nomes_time[time]}", estilos["Heading2"]))
+        elementos.append(Spacer(1, 0.2 * cm))
 
+        # Tabela geral da equipe
         linhas = [["Fundamento", "Total", "Pontos", "Erros", "% Acerto"]]
         for f, dados in stats[time]["geral"].items():
             linhas.append([NOMES_FUNDAMENTO[f], dados["total"], dados["ponto"], dados["erro"], f"{dados['pct_acerto']}%"])
@@ -100,15 +119,37 @@ def gerar_relatorio_pdf(partida_id):
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
         elementos.append(tabela)
-        elementos.append(Spacer(1, 0.4 * cm))
+        elementos.append(Spacer(1, 0.5 * cm))
+
+        # Raio-X detalhado por atleta
+        elementos.append(Paragraph("<b>Raio-X Individual por Atleta:</b>", estilos["Heading3"]))
+        elementos.append(Spacer(1, 0.2 * cm))
 
         if stats[time]["por_atleta"]:
-            destaques = ", ".join(f"{a['nome']} ({a['pontos']} pts)" for a in stats[time]["por_atleta"][:5])
-            elementos.append(Paragraph(f"<b>Pontuadoras:</b> {destaques}", estilos["Normal"]))
-        else:
-            elementos.append(Paragraph("<b>Pontuadoras:</b> nenhum evento registrado", estilos["Normal"]))
+            for atleta in stats[time]["por_atleta"]:
+                detalhes = []
+                for fundamento, dados in atleta["fundamentos"].items():
+                    if dados["total"] > 0:
+                        detalhes.append(
+                            f"{NOMES_FUNDAMENTO[fundamento]}: {dados['total']} "
+                            f"(Pts: {dados['ponto']}, Erros: {dados['erro']}, "
+                            f"{dados['pct_acerto']}%)"
+                        )
 
-        elementos.append(Spacer(1, 0.8 * cm))
+                texto_atleta = (
+                    f"<b>{atleta['nome']}</b> — Total de Pontos: {atleta['pontos']}<br/>"
+                    + (
+                        "<br/>".join(f"&nbsp;&nbsp;&bull; {detalhe}" for detalhe in detalhes)
+                        if detalhes
+                        else "&nbsp;&nbsp;<i>Sem ações registradas</i>"
+                    )
+                )
+                elementos.append(Paragraph(texto_atleta, estilos["Normal"]))
+                elementos.append(Spacer(1, 0.2 * cm))
+        else:
+            elementos.append(Paragraph("Nenhum evento registrado para esta equipe.", estilos["Normal"]))
+
+        elementos.append(Spacer(1, 0.6 * cm))
 
     doc.build(elementos)
     buffer.seek(0)
