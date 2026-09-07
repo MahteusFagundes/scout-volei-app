@@ -38,7 +38,7 @@ class Partida(db.Model):
     adversario = db.Column(db.String(120), nullable=False)
     campeonato = db.Column(db.String(160))
     data_partida = db.Column(db.Date, nullable=False)
-    status = db.Column(db.Enum("em_andamento", "finalizada"), default="em_andamento")
+    status = db.Column(db.Enum("em_andamento", "finalizada", name="status_enum"), default="em_andamento")
     sets_equipe = db.Column(db.Integer, default=0)
     sets_adversario = db.Column(db.Integer, default=0)
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"))
@@ -78,7 +78,7 @@ class Escalacao(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     partida_id = db.Column(db.Integer, db.ForeignKey("partidas.id"), nullable=False)
     atleta_id = db.Column(db.Integer, db.ForeignKey("atletas.id"), nullable=False)
-    time = db.Column(db.Enum("1", "2"), nullable=False, default="1")
+    time = db.Column(db.Enum("1", "2", name="time_enum"), nullable=False, default="1")
 
     atleta = db.relationship("Atleta")
 
@@ -93,9 +93,9 @@ class Scout(db.Model):
     partida_id = db.Column(db.Integer, db.ForeignKey("partidas.id"), nullable=False)
     atleta_id = db.Column(db.Integer, db.ForeignKey("atletas.id"), nullable=False)
     set_numero = db.Column(db.Integer, nullable=False)
-    fundamento = db.Column(db.Enum("saque", "ataque", "recepcao", "bloqueio"), nullable=False)
+    fundamento = db.Column(db.Enum("saque", "ataque", "recepcao", "bloqueio", name="fundamento_enum"), nullable=False)
     tipo = db.Column(db.String(40))  # subtipo, ex: "flutuante", "paralela" (opcional)
-    resultado = db.Column(db.Enum("ponto", "acerto", "erro"), nullable=False)
+    resultado = db.Column(db.Enum("ponto", "acerto", "erro", name="resultado_enum"), nullable=False)
     criado_em = db.Column(db.DateTime, default=datetime.utcnow)
 
     atleta = db.relationship("Atleta")
