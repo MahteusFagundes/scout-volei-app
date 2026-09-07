@@ -1,6 +1,6 @@
 // Scout Vôlei — interações de UI + conexão com a API
 
-const API_URL = 'http://127.0.0.1:5000';
+const API_URL = "https://scout-volei.onrender.com/api";
 
 // ---------- DETECTAR SESSÃO EXPIRADA ----------
 // "Embrulha" o fetch nativo: toda vez que a API responder 401 (token
@@ -103,7 +103,7 @@ formLogin?.addEventListener('submit', async (evento) => {
     const senha = document.getElementById('senha').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/login`, {
+        const resposta = await fetch(`${API_URL}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, senha })
@@ -147,7 +147,7 @@ formCadastroUsuario?.addEventListener('submit', async (evento) => {
     }
 
     try {
-        const resposta = await fetch(`${API_URL}/api/cadastro`, {
+        const resposta = await fetch(`${API_URL}/cadastro`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ nome, email, senha, pergunta_seguranca, resposta_seguranca })
@@ -183,7 +183,7 @@ formBuscarPergunta?.addEventListener('submit', async (evento) => {
     const email = document.getElementById('email-recuperacao').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/recuperar-senha`, {
+        const resposta = await fetch(`${API_URL}/recuperar-senha`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email })
@@ -215,7 +215,7 @@ formRedefinirSenha?.addEventListener('submit', async (evento) => {
     const nova_senha = document.getElementById('nova-senha').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/redefinir-senha`, {
+        const resposta = await fetch(`${API_URL}/redefinir-senha`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -251,8 +251,8 @@ async function carregarResumoDashboard() {
 
     try {
         const [respPartidas, respAtletas] = await Promise.all([
-            fetch(`${API_URL}/api/partidas`, { headers: authHeaders() }),
-            fetch(`${API_URL}/api/atletas`, { headers: authHeaders() })
+            fetch(`${API_URL}/partidas`, { headers: authHeaders() }),
+            fetch(`${API_URL}/atletas`, { headers: authHeaders() })
         ]);
 
         const partidas = await respPartidas.json();
@@ -281,7 +281,7 @@ formNovaPartida?.addEventListener('submit', async (evento) => {
     const data = document.getElementById('data').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas`, {
+        const resposta = await fetch(`${API_URL}/partidas`, {
             method: 'POST',
             headers: authHeaders(),
             body: JSON.stringify({ equipe, adversario, campeonato, data })
@@ -314,7 +314,7 @@ async function carregarJogadoras() {
     if (!listaJogadoras) return;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/atletas`, {
+        const resposta = await fetch(`${API_URL}/atletas`, {
             headers: authHeaders()
         });
         const atletas = await resposta.json();
@@ -352,7 +352,7 @@ async function carregarJogadoras() {
                 }
 
                 try {
-                    const resposta = await fetch(`${API_URL}/api/atletas/${id}`, {
+                    const resposta = await fetch(`${API_URL}/atletas/${id}`, {
                         method: 'DELETE',
                         headers: authHeaders()
                     });
@@ -387,7 +387,7 @@ formCadastroAtleta?.addEventListener('submit', async (evento) => {
     const posicao = document.getElementById('atleta-posicao').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/atletas`, {
+        const resposta = await fetch(`${API_URL}/atletas`, {
             method: 'POST',
             headers: authHeaders(),
             body: JSON.stringify({
@@ -440,7 +440,7 @@ formEscalacao?.addEventListener('submit', async (evento) => {
     }
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/escalacao`, {
+        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/escalacao`, {
             method: 'POST',
             headers: authHeaders(),
             body: JSON.stringify({ time1, time2 })
@@ -505,7 +505,7 @@ async function carregarJogadorasScout() {
     setSetAtual(getSetAtual());
 
     try {
-        const resposta = await fetch(`${API_URL}/api/atletas`, {
+        const resposta = await fetch(`${API_URL}/atletas`, {
             headers: authHeaders()
         });
         const atletas = await resposta.json();
@@ -558,7 +558,7 @@ async function carregarContadorScout() {
     if (!partidaId) return;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/estatisticas`, {
+        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/estatisticas`, {
             headers: authHeaders()
         });
         const stats = await resposta.json();
@@ -588,7 +588,7 @@ function mostrarUltimoRegistro(evento, nomeJogadora) {
 
     document.getElementById('btn-desfazer-ultimo')?.addEventListener('click', async () => {
         try {
-            const resposta = await fetch(`${API_URL}/api/scout/${evento.id}`, {
+            const resposta = await fetch(`${API_URL}/scout/${evento.id}`, {
                 method: 'DELETE',
                 headers: authHeaders()
             });
@@ -626,7 +626,7 @@ formScout?.addEventListener('submit', async (evento) => {
     const resultado = document.getElementById('resultado').value;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/scout`, {
+        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
             method: 'POST',
             headers: authHeaders(),
             body: JSON.stringify({
@@ -662,7 +662,7 @@ async function carregarHistorico() {
     if (!listaPartidas) return;
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas`, {
+        const resposta = await fetch(`${API_URL}/partidas`, {
             headers: authHeaders()
         });
         const partidas = await resposta.json();
@@ -714,7 +714,7 @@ async function carregarHistorico() {
                 }
 
                 try {
-                    const resposta = await fetch(`${API_URL}/api/partidas/${botao.dataset.id}/reabrir`, {
+                    const resposta = await fetch(`${API_URL}/partidas/${botao.dataset.id}/reabrir`, {
                         method: 'PATCH',
                         headers: authHeaders()
                     });
@@ -754,7 +754,7 @@ async function carregarHistorico() {
                 if (novaData === null) return;
 
                 try {
-                    const resposta = await fetch(`${API_URL}/api/partidas/${botao.dataset.id}`, {
+                    const resposta = await fetch(`${API_URL}/partidas/${botao.dataset.id}`, {
                         method: 'PATCH',
                         headers: authHeaders(),
                         body: JSON.stringify({
@@ -790,7 +790,7 @@ async function carregarHistorico() {
                 }
 
                 try {
-                    const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}`, {
+                    const resposta = await fetch(`${API_URL}/partidas/${partidaId}`, {
                         method: 'DELETE',
                         headers: authHeaders()
                     });
@@ -881,8 +881,8 @@ async function carregarEstatisticas() {
 
     try {
         const [respPartida, respStats] = await Promise.all([
-            fetch(`${API_URL}/api/partidas/${partidaId}`, { headers: authHeaders() }),
-            fetch(`${API_URL}/api/partidas/${partidaId}/estatisticas`, { headers: authHeaders() })
+            fetch(`${API_URL}/partidas/${partidaId}`, { headers: authHeaders() }),
+            fetch(`${API_URL}/partidas/${partidaId}/estatisticas`, { headers: authHeaders() })
         ]);
 
         const partida = await respPartida.json();
@@ -933,8 +933,8 @@ async function carregarRelatorio() {
 
     try {
         const [respPartida, respStats] = await Promise.all([
-            fetch(`${API_URL}/api/partidas/${partidaId}`, { headers: authHeaders() }),
-            fetch(`${API_URL}/api/partidas/${partidaId}/estatisticas`, { headers: authHeaders() })
+            fetch(`${API_URL}/partidas/${partidaId}`, { headers: authHeaders() }),
+            fetch(`${API_URL}/partidas/${partidaId}/estatisticas`, { headers: authHeaders() })
         ]);
 
         const partida = await respPartida.json();
@@ -986,7 +986,7 @@ btnGerarPdf?.addEventListener('click', async () => {
     btnGerarPdf.textContent = 'Gerando PDF...';
 
     try {
-        const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/relatorio-pdf`, {
+        const resposta = await fetch(`${API_URL}/partidas/${partidaId}/relatorio-pdf`, {
             headers: authHeaders()
         });
 
@@ -1059,7 +1059,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         try {
-            const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/sets`, {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/sets`, {
                 method: 'POST',
                 headers: authHeaders(),
                 body: JSON.stringify({ numero: setNumero, pontos_equipe, pontos_adversario })
@@ -1089,7 +1089,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!confirm(`Apagar todos os eventos do set ${getSetAtual()}?`)) return;
 
         try {
-            const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/scout/set/${getSetAtual()}`, {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout/set/${getSetAtual()}`, {
                 method: 'DELETE',
                 headers: authHeaders()
             });
@@ -1116,7 +1116,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!confirm('Apagar TODOS os eventos desta partida? Essa ação não pode ser desfeita.')) return;
 
         try {
-            const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/scout`, {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
                 method: 'DELETE',
                 headers: authHeaders()
             });
@@ -1160,7 +1160,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (partidaId) {
             try {
-                const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}`, {
+                const resposta = await fetch(`${API_URL}/partidas/${partidaId}`, {
                     headers: authHeaders()
                 });
                 const partida = await resposta.json();
@@ -1184,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!partidaId) return;
 
         try {
-            const resposta = await fetch(`${API_URL}/api/partidas/${partidaId}/finalizar`, {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/finalizar`, {
                 method: 'PATCH',
                 headers: authHeaders()
             });
