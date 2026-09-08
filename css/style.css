@@ -683,9 +683,12 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
     padding: 20px;
     border-radius: 12px;
     background: white;
+    /* O body usa texto claro (tema escuro); aqui o fundo é branco, então
+       forçamos texto escuro pra tabela/parágrafos não ficarem invisíveis. */
+    color: #1e293b;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
-.modal-conteudo h3 { margin-top: 0; }
+.modal-conteudo h3 { margin-top: 0; color: #1e293b; }
 .modal-conteudo p { color: #334155; }
 .modal-conteudo select {
     width: 100%;
@@ -747,10 +750,10 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
 #btn-gerar-pdf-final { background: #16294f; }
 #btn-whatsapp { background: #25d366; }
 #btn-voltar-inicio-final { background: #ccc; color: #333; }
-.titulo-time { 
+.titulo-time {
     grid-column: 1 / -1; /* Ocupa a linha toda */
-    font-size: 12px; color: #94a3b8; font-weight: bold; 
-    margin-top: 10px; margin-bottom: -5px; 
+    font-size: 12px; color: #94a3b8; font-weight: bold;
+    margin-top: 10px; margin-bottom: -5px;
 }
 
 /* Estilo do pequeno contador de sets */
@@ -787,12 +790,12 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
    RESPONSIVIDADE: CELULARES PEQUENOS
 ========================================= */
 @media (max-width: 380px) {
-    .controles-placar span { 
+    .controles-placar span {
         font-size: 30px;
-        min-width: 35px; 
+        min-width: 35px;
     }
-    .btn-ajuste { 
-        width: 30px; height: 30px; 
+    .btn-ajuste {
+        width: 30px; height: 30px;
     }
     .placar-gigante { padding: 10px; }
     .btn-selecao, .btn-acao { padding: 10px 5px; font-size: 13px; }
@@ -802,24 +805,24 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
    RESPONSIVIDADE: TABLETS (iPad, Galaxy Tab)
 ========================================= */
 @media (min-width: 768px) {
-    .controles-placar span { 
-        font-size: 70px; 
+    .controles-placar span {
+        font-size: 70px;
         min-width: 80px;
     }
     .placar-gigante h4 { font-size: 18px; }
 
-    .grid-botoes { 
-        grid-template-columns: repeat(4, 1fr); 
+    .grid-botoes {
+        grid-template-columns: repeat(4, 1fr);
         gap: 15px;
     }
 
-    #grid-resultados { 
-        grid-template-columns: repeat(3, 1fr); 
+    #grid-resultados {
+        grid-template-columns: repeat(3, 1fr);
     }
 
-    .btn-selecao, .btn-acao { 
-        padding: 25px 15px; 
-        font-size: 18px; 
+    .btn-selecao, .btn-acao {
+        padding: 25px 15px;
+        font-size: 18px;
     }
 }
 

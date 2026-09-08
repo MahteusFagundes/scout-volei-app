@@ -1024,7 +1024,7 @@ if (placarEquipeEl) {
                 <style>
                     .tabela-scout { width: 100%; border-collapse: collapse; text-align: center; font-size: 14px; margin-top: 15px; }
                     .tabela-scout th { background: #343a40; color: white; padding: 10px 5px; }
-                    .tabela-scout td { padding: 10px 5px; border-bottom: 1px solid #dee2e6; }
+                    .tabela-scout td { padding: 10px 5px; border-bottom: 1px solid #dee2e6; color: #1e293b; }
                     .tabela-scout tr:nth-child(even) { background-color: #f8f9fa; }
                     .tabela-scout tr:hover { background-color: #e2e6ea; }
                     .placar-destaque { font-size: 24px; font-weight: bold; text-align: center; color: #007bff; margin-bottom: 10px; }
