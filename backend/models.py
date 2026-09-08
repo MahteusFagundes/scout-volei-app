@@ -23,11 +23,18 @@ class Atleta(db.Model):
     nome = db.Column(db.String(120), nullable=False)
     numero = db.Column(db.Integer)
     posicao = db.Column(db.String(40))
+    funcao = db.Column(db.String(3))
     ativo = db.Column(db.Boolean, default=True)
     usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"))
 
     def to_dict(self):
-        return {"id": self.id, "nome": self.nome, "numero": self.numero, "posicao": self.posicao}
+        return {
+            "id": self.id,
+            "nome": self.nome,
+            "numero": self.numero,
+            "posicao": self.posicao,
+            "funcao": self.funcao,
+        }
 
 
 class Partida(db.Model):
@@ -93,7 +100,18 @@ class Scout(db.Model):
     partida_id = db.Column(db.Integer, db.ForeignKey("partidas.id"), nullable=False)
     atleta_id = db.Column(db.Integer, db.ForeignKey("atletas.id"), nullable=False)
     set_numero = db.Column(db.Integer, nullable=False)
-    fundamento = db.Column(db.Enum("saque", "ataque", "recepcao", "bloqueio", name="fundamento_enum"), nullable=False)
+    fundamento = db.Column(
+        db.Enum(
+            "saque",
+            "ataque",
+            "recepcao",
+            "bloqueio",
+            "levantamento",
+            "defesa",
+            name="fundamento_enum",
+        ),
+        nullable=False,
+    )
     tipo = db.Column(db.String(40))  # subtipo, ex: "flutuante", "paralela" (opcional)
     resultado = db.Column(db.Enum("ponto", "acerto", "erro", name="resultado_enum"), nullable=False)
     criado_em = db.Column(db.DateTime, default=datetime.utcnow)

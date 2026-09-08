@@ -12,20 +12,28 @@
 
         <h1>Escalação</h1>
 
-        <!-- Cadastro rápido de uma nova jogadora -->
+        <!-- Cadastro rápido de um novo jogador -->
         <div class="card">
-            <h2>Cadastrar jogadora</h2>
+            <h2>Cadastrar jogador</h2>
             <form id="form-cadastro-atleta">
                 <input type="text" id="atleta-nome" name="nome" placeholder="Nome" required>
                 <input type="number" id="atleta-numero" name="numero" placeholder="Número (opcional)">
-                <input type="text" id="atleta-posicao" name="posicao" placeholder="Posição (opcional)">
+                <label class="sr-only" for="atleta-funcao">Posição</label>
+                <select id="atleta-funcao" name="funcao" required>
+                    <option value="">Selecione a posição</option>
+                    <option value="LEV">LEV · Levantador</option>
+                    <option value="PON">PON · Ponteiro</option>
+                    <option value="CEN">CEN · Central</option>
+                    <option value="OP">OP · Oposto</option>
+                    <option value="LIB">LIB · Líbero</option>
+                </select>
                 <button type="submit" class="btn-blue">+ Adicionar jogadores</button>
             </form>
         </div>
 
         <p class="detalhe">Marque de qual time cada jogador é <strong>nesta partida</strong>.</p>
 
-        <!-- Lista de jogadoras vem da API. Cada linha tem 3 opções: Time 1 / Time 2 / Não joga -->
+        <!-- Lista de jogadores vem da API. Cada linha tem 3 opções: Time 1 / Time 2 / Não joga -->
         <form id="form-escalacao">
 
             <div id="lista-jogadoras">

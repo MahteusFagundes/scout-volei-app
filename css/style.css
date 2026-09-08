@@ -544,6 +544,225 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
 /* --- Cores separadas para os times no Painel --- */
 .btn-time1 { background-color: #3b82f6; } /* Azul para o SEU TIME */
 .btn-time2 { background-color: #be123c; } /* Vermelho escuro para o ADVERSÁRIO */
+.btn-atleta small {
+    display: block;
+    margin-top: 4px;
+    color: #dbeafe;
+    font-size: 0.8em;
+    font-weight: normal;
+}
+.btn-erro-adversario {
+    width: 100%;
+    margin: 12px 0 4px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background-color: #d9534f;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+#painel-rodizio {
+    width: min(100%, 240px);
+    margin: 12px auto 15px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #e9ecef;
+    text-align: center;
+}
+#painel-rodizio strong {
+    font-size: 14px;
+    color: #333;
+}
+.rodizio-divisor {
+    height: 4px;
+    margin: 8px 0;
+    border-radius: 2px;
+    background: #ff3b30;
+}
+#painel-rodizio button {
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+}
+#btn-escalacao { margin-bottom: 10px; background: #28a745; }
+#btn-girar-rodizio { background: #16294f; }
+.label-formacao {
+    display: block;
+    margin-bottom: 4px;
+    color: #333;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: left;
+}
+#select-formacao {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 4px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 11px;
+}
+.grid-quadra {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px 5px;
+    background-color: #e67e22;
+    border: 3px solid #fff;
+    padding: 20px 10px;
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 15px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+}
+.grid-quadra::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.7);
+    z-index: 1;
+}
+.pos-quadra {
+    background: #16294f;
+    border: 2px solid #fff;
+    color: #fff;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 11px;
+    margin: 0 auto;
+    z-index: 2;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#pos-1 {
+    background: #28a745;
+    border-color: #fff;
+}
+.btn-substituicao-principal {
+    display: block;
+    width: 100%;
+    margin: 12px 0 4px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #16294f;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+.btn-substituicao-principal:hover { background: #243e73; }
+.lista-titulares {
+    display: grid;
+    gap: 8px;
+    max-height: 50vh;
+    overflow-y: auto;
+    margin: 16px 0;
+}
+.opcao-titular {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #334155;
+    cursor: pointer;
+}
+.opcao-titular input { width: 18px; height: 18px; }
+.opcao-titular small { display: block; color: #64748b; }
+.modal-oculto {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.7);
+}
+.modal-conteudo {
+    width: min(100%, 400px);
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+.modal-conteudo h3 { margin-top: 0; }
+.modal-conteudo p { color: #334155; }
+.modal-conteudo select {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+.modal-conteudo label[for="select-banco"] { display: block; margin-top: 16px; }
+.modal-substituicao-acoes {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 20px;
+}
+.modal-substituicao-acoes button {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.modal-estatisticas-parciais {
+    max-height: 80vh;
+    overflow-y: auto;
+}
+.estatisticas-parciais-lista {
+    padding-left: 20px;
+    color: #334155;
+    text-align: left;
+}
+.btn-fechar-parcial {
+    margin-top: 15px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 4px;
+    background: #dc3545;
+    color: white;
+    cursor: pointer;
+}
+.btn-confirmar-substituicao { background: #16294f; color: white; }
+.tela-fim-jogo {
+    padding: 20px;
+    text-align: center;
+}
+.tela-fim-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+.tela-fim-acoes button {
+    padding: 15px;
+    border: 0;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+#btn-gerar-pdf-final { background: #16294f; }
+#btn-whatsapp { background: #25d366; }
+#btn-voltar-inicio-final { background: #ccc; color: #333; }
 .titulo-time { 
     grid-column: 1 / -1; /* Ocupa a linha toda */
     font-size: 12px; color: #94a3b8; font-weight: bold; 
@@ -628,6 +847,51 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
     color: inherit;
 }
 
+.aviso-partida-andamento {
+    display: grid;
+    gap: 12px;
+    margin: 12px 0 20px;
+    padding: 15px;
+    border: 1px solid #ffeeba;
+    border-radius: 8px;
+    background: #fff3cd;
+    color: #856404;
+    text-align: center;
+}
+.aviso-partida-andamento button {
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 5px;
+    background: #ffc107;
+    color: #212529;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#banner-retomar-partida {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #ffeeba;
+    background: #fff3cd;
+    color: #856404;
+    font-size: 14px;
+    text-align: center;
+}
+#banner-retomar-partida button {
+    padding: 5px 15px;
+    border: 0;
+    border-radius: 4px;
+    background: #ffc107;
+    font-weight: bold;
+    cursor: pointer;
+}
+
 /* ======================================================================
    ÚLTIMO REGISTRO DO SCOUT — confirmação visual + desfazer
    ====================================================================== */
@@ -690,7 +954,7 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
 }
 
 /* ======================================================================
-   ESCALAÇÃO — seleção de time por jogadora
+    ESCALAÇÃO — seleção de time por jogador
    ====================================================================== */
 .jogadora-time-row {
     display: flex;
@@ -946,7 +1210,7 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
         grid-column: 1 / -1;
     }
 
-    /* Lista de jogadoras da escalação em 2 colunas */
+    /* Lista de jogadores da escalação em 2 colunas */
     #lista-jogadoras {
         display: grid;
         grid-template-columns: repeat(2, 1fr);

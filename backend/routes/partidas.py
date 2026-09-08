@@ -61,18 +61,18 @@ def definir_escalacao(partida_id):
     ids_time2 = dados.get("time2", [])
 
     if not ids_time1 and not ids_time2:
-        return jsonify({"erro": "selecione ao menos uma jogadora em algum dos times"}), 400
+        return jsonify({"erro": "selecione ao menos um jogador em algum dos times"}), 400
 
-    # Garante que todas as jogadoras escaladas pertencem ao usuário logado.
+    # Garante que todos os jogadores escalados pertencem ao usuário logado.
     # Sem isso, seria possível escalar (e depois vazar o nome de) uma
-    # jogadora de outro técnico só adivinhando o id dela.
+    # jogador de outro técnico só adivinhando o id dele.
     usuario_id = int(get_jwt_identity())
     ids_recebidos = set(ids_time1) | set(ids_time2)
     qtd_valida = Atleta.query.filter(
         Atleta.id.in_(ids_recebidos), Atleta.usuario_id == usuario_id
     ).count()
     if qtd_valida != len(ids_recebidos):
-        return jsonify({"erro": "uma ou mais jogadoras não pertencem ao seu elenco"}), 400
+        return jsonify({"erro": "um ou mais jogadores não pertencem ao seu elenco"}), 400
 
     Escalacao.query.filter_by(partida_id=partida_id).delete()
 

@@ -1,5 +1,5 @@
 import io
-from flask import Blueprint, send_file
+from flask import Blueprint, jsonify, send_file
 from flask_jwt_extended import jwt_required
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -7,12 +7,19 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
-from models import Partida, Scout, Escalacao
+from models import Partida, Scout, Escalacao, Set
 from auth_utils import verificar_dono
 
 relatorio_bp = Blueprint("relatorio", __name__)
 
-NOMES_FUNDAMENTO = {"saque": "Saque", "ataque": "Ataque", "recepcao": "Recepção", "bloqueio": "Bloqueio"}
+NOMES_FUNDAMENTO = {
+    "saque": "Saque",
+    "ataque": "Ataque",
+    "recepcao": "Recepção",
+    "bloqueio": "Bloqueio",
+    "levantamento": "Levantamento",
+    "defesa": "Defesa",
+}
 
 
 def montar_estatisticas(partida_id):
@@ -21,7 +28,7 @@ def montar_estatisticas(partida_id):
     escalacao = Escalacao.query.filter_by(partida_id=partida_id).all()
     time_do_atleta = {e.atleta_id: e.time for e in escalacao}
 
-    fundamentos_base = ["saque", "ataque", "recepcao", "bloqueio"]
+    fundamentos_base = ["saque", "ataque", "recepcao", "bloqueio", "levantamento", "defesa"]
 
     def novo_contador():
         return {"total": 0, "ponto": 0, "acerto": 0, "erro": 0}
@@ -82,6 +89,49 @@ def obter_estatisticas(partida_id):
 
     stats = montar_estatisticas(partida_id)
     return {"time1": stats["1"], "time2": stats["2"]}, 200
+
+
+@relatorio_bp.route("/api/partidas/<int:partida_id>/parcial", methods=["GET"])
+@jwt_required()
+def obter_estatisticas_parciais(partida_id):
+    partida = Partida.query.get_or_404(partida_id)
+    verificar_dono(partida.usuario_id)
+
+    escalacao = Escalacao.query.filter_by(partida_id=partida_id).all()
+    time_do_atleta = {item.atleta_id: item.time for item in escalacao}
+    eventos = Scout.query.filter_by(partida_id=partida_id).all()
+    por_atleta = {}
+
+    for evento in eventos:
+        atleta = evento.atleta
+        dados = por_atleta.setdefault(atleta.id, {
+            "id": atleta.id,
+            "numero": atleta.numero,
+            "nome": atleta.nome,
+            "time": time_do_atleta.get(atleta.id, "1"),
+            "ataques": 0,
+            "defesas": 0,
+            "levantamentos": 0,
+            "pontos": 0,
+            "erros": 0,
+        })
+        if evento.fundamento == "ataque":
+            dados["ataques"] += 1
+        elif evento.fundamento == "defesa":
+            dados["defesas"] += 1
+        elif evento.fundamento == "levantamento":
+            dados["levantamentos"] += 1
+        if evento.resultado == "ponto":
+            dados["pontos"] += 1
+        elif evento.resultado == "erro":
+            dados["erros"] += 1
+
+    sets = Set.query.filter_by(partida_id=partida_id).all()
+    return jsonify({
+        "placar_time1": sum(item.pontos_equipe or 0 for item in sets),
+        "placar_time2": sum(item.pontos_adversario or 0 for item in sets),
+        "estatisticas": sorted(por_atleta.values(), key=lambda item: item["pontos"], reverse=True),
+    }), 200
 
 
 # relatorio.html -> botão "Gerar PDF" (e "PDF Partida" no scout.html)

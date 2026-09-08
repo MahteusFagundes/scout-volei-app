@@ -30,11 +30,67 @@ function authHeaders() {
     };
 }
 
+function irParaPartidaAtual() {
+    window.location.href = 'scout.html';
+}
+
+function criarBannerRetomarPartida() {
+    const caminhoAtual = window.location.pathname;
+    const partidaId = sessionStorage.getItem('partida_id');
+    const partidaFinalizada = sessionStorage.getItem('partida_finalizada') === 'true';
+    const partidaEmAndamento = sessionStorage.getItem('partida_em_andamento') === 'true';
+    if (!partidaId || !partidaEmAndamento || partidaFinalizada || !caminhoAtual.includes('dashboard')) return;
+
+    const banner = document.createElement('div');
+    banner.id = 'banner-retomar-partida';
+    banner.innerHTML = `
+        <span>⚠️ Partida em andamento!</span>
+        <button type="button" id="btn-retomar-banner">Voltar para a Quadra</button>
+    `;
+    document.body.prepend(banner);
+    document.getElementById('btn-retomar-banner')?.addEventListener('click', irParaPartidaAtual);
+}
+
+document.addEventListener('DOMContentLoaded', criarBannerRetomarPartida);
+
+let saidaDoScoutAutorizada = false;
+
+function confirmarSaidaDoScout(destino) {
+    if (saidaDoScoutAutorizada || sessionStorage.getItem('partida_em_andamento') !== 'true') {
+        return true;
+    }
+    const confirmou = window.confirm('Tem certeza que deseja sair da partida sem finalizar? O placar ficará salvo e você poderá continuar depois.');
+    if (confirmou) {
+        saidaDoScoutAutorizada = true;
+        window.location.href = destino;
+    }
+    return confirmou;
+}
+
+window.addEventListener('beforeunload', evento => {
+    if (window.location.pathname.includes('scout') && !saidaDoScoutAutorizada && sessionStorage.getItem('partida_em_andamento') === 'true') {
+        evento.preventDefault();
+        evento.returnValue = '';
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (!window.location.pathname.includes('scout')) return;
+    document.querySelectorAll('.bottom-nav a').forEach(link => {
+        link.addEventListener('click', evento => {
+            evento.preventDefault();
+            confirmarSaidaDoScout(link.href);
+        });
+    });
+});
+
 const NOMES_FUNDAMENTO = {
     saque: 'Saque',
     ataque: 'Ataque',
     recepcao: 'Recepção',
-    bloqueio: 'Bloqueio'
+    bloqueio: 'Bloqueio',
+    levantamento: 'Levantamento',
+    defesa: 'Defesa'
 };
 
 const NOMES_RESULTADO = { ponto: 'Ponto', acerto: 'Acerto', erro: 'Erro' };
@@ -268,6 +324,12 @@ async function carregarResumoDashboard() {
 
 carregarResumoDashboard();
 
+function mostrarAvisoPartidaEmAndamento() {
+    // O banner global já é criado no carregamento de qualquer página.
+}
+
+mostrarAvisoPartidaEmAndamento();
+
 
 // ---------- NOVA PARTIDA (nova-partida.html) ----------
 const formNovaPartida = document.getElementById('form-nova-partida');
@@ -296,6 +358,12 @@ formNovaPartida?.addEventListener('submit', async (evento) => {
 
         sessionStorage.setItem('partida_id', dados.id);
         sessionStorage.setItem('set_atual', 1);
+        sessionStorage.removeItem('partida_em_andamento');
+        sessionStorage.removeItem('partida_finalizada');
+        sessionStorage.removeItem('posicoes_quadra');
+        sessionStorage.removeItem('posicoes_quadras');
+        sessionStorage.removeItem('placar_local_time1');
+        sessionStorage.removeItem('placar_local_time2');
         window.location.href = 'escalacao.html';
 
     } catch (erro) {
@@ -320,34 +388,34 @@ async function carregarJogadoras() {
         const atletas = await resposta.json();
 
         if (!resposta.ok) {
-            listaJogadoras.innerHTML = '<p>Não foi possível carregar as jogadoras.</p>';
+            listaJogadoras.innerHTML = '<p>Não foi possível carregar os jogadores.</p>';
             return;
         }
 
         if (atletas.length === 0) {
-            listaJogadoras.innerHTML = '<p>Nenhuma jogadora cadastrada ainda. Cadastre acima.</p>';
+            listaJogadoras.innerHTML = '<p>Nenhum jogador cadastrado ainda. Cadastre acima.</p>';
             return;
         }
 
         listaJogadoras.innerHTML = atletas.map(atleta => `
             <div class="jogadora-time-row">
-                <span class="nome-jogadora">${atleta.nome}${atleta.numero ? ' — nº ' + atleta.numero : ''}</span>
+                <span class="nome-jogadora">${atleta.nome}${atleta.numero ? ' — nº ' + atleta.numero : ''}${atleta.funcao ? ' · ' + atleta.funcao : ''}</span>
                 <div class="opcoes-time">
                     <label><input type="radio" name="time_${atleta.id}" value="1"> Time 1</label>
                     <label><input type="radio" name="time_${atleta.id}" value="2"> Time 2</label>
                     <label><input type="radio" name="time_${atleta.id}" value="" checked> —</label>
                 </div>
-                <button type="button" class="btn-excluir btn-remover-atleta" data-id="${atleta.id}" data-nome="${atleta.nome}" title="Remover jogadora (não treina mais)">🗑</button>
+                <button type="button" class="btn-excluir btn-remover-atleta" data-id="${atleta.id}" data-nome="${atleta.nome}" title="Remover jogador (não treina mais)">🗑</button>
             </div>
         `).join('');
 
-        // Remover (desativar) uma jogadora que não treina mais
+        // Remover (desativar) um jogador que não treina mais
         document.querySelectorAll('.btn-remover-atleta').forEach(botao => {
             botao.addEventListener('click', async () => {
                 const id = botao.dataset.id;
                 const nome = botao.dataset.nome;
 
-                if (!confirm(`Remover "${nome}" da lista de jogadoras? O histórico dela em partidas antigas continua salvo.`)) {
+                if (!confirm(`Remover "${nome}" da lista de jogadores? O histórico dele em partidas antigas continua salvo.`)) {
                     return;
                 }
 
@@ -358,7 +426,7 @@ async function carregarJogadoras() {
                     });
 
                     if (!resposta.ok) {
-                        alert('Não foi possível remover a jogadora.');
+                        alert('Não foi possível remover o jogador.');
                         return;
                     }
 
@@ -384,7 +452,7 @@ formCadastroAtleta?.addEventListener('submit', async (evento) => {
 
     const nome = document.getElementById('atleta-nome').value;
     const numero = document.getElementById('atleta-numero').value;
-    const posicao = document.getElementById('atleta-posicao').value;
+    const funcao = document.getElementById('atleta-funcao').value;
 
     try {
         const resposta = await fetch(`${API_URL}/atletas`, {
@@ -393,14 +461,15 @@ formCadastroAtleta?.addEventListener('submit', async (evento) => {
             body: JSON.stringify({
                 nome,
                 numero: numero ? Number(numero) : null,
-                posicao: posicao || null
+                posicao: funcao || null,
+                funcao: funcao || null
             })
         });
 
         const dados = await resposta.json();
 
         if (!resposta.ok) {
-            alert(dados.erro || 'Não foi possível cadastrar a jogadora');
+            alert(dados.erro || 'Não foi possível cadastrar o jogador');
             return;
         }
 
@@ -426,7 +495,7 @@ formEscalacao?.addEventListener('submit', async (evento) => {
     const time1 = [];
     const time2 = [];
 
-    // Cada jogadora tem um grupo de radio chamado "time_<id>"
+    // Cada jogador tem um grupo de radio chamado "time_<id>"
     document.querySelectorAll('#lista-jogadoras input[type="radio"]:checked').forEach(input => {
         if (!input.value) return; // opção "—" (não joga)
         const atletaId = Number(input.name.replace('time_', ''));
@@ -435,7 +504,7 @@ formEscalacao?.addEventListener('submit', async (evento) => {
     });
 
     if (time1.length === 0 && time2.length === 0) {
-        alert('Marque ao menos uma jogadora em algum dos times.');
+        alert('Marque ao menos um jogador em algum dos times.');
         return;
     }
 
@@ -456,6 +525,7 @@ formEscalacao?.addEventListener('submit', async (evento) => {
             return;
         }
 
+        sessionStorage.setItem('partida_em_andamento', 'true');
         window.location.href = 'scout.html';
 
     } catch (erro) {
@@ -475,6 +545,13 @@ const setAtualVisor = document.getElementById('set-atual-visor');
 if (placarEquipeEl) {
     let atletaSelecionada = null;
     let fundamentoSelecionado = null;
+    let listaAtletas = [];
+    let atletasEquipe = [];
+    let atletaParaSair = null;
+    let atletasNaQuadra = [];
+    let arquivoPdfGlobal = null;
+    let posicoesQuadra = [null, null, null, null, null, null];
+    let modoEscalacao = false;
 
     function getSetAtual() { return Number(sessionStorage.getItem('set_atual') || 1); }
     function setSetAtual(numero) {
@@ -500,59 +577,418 @@ if (placarEquipeEl) {
     if (setsAdversarioEl) setsAdversarioEl.textContent = String(getSetVencidos('adversario'));
     if (setAtualVisor) setAtualVisor.textContent = `Set ${getSetAtual()}`;
 
-    // 1. Carregar as jogadoras SEPARADAS POR TIME E COR
+    function formatarAtleta(atleta) {
+        return `${atleta.numero ? atleta.numero + ' - ' : ''}${atleta.nome}<small>${atleta.posicao || 'Posição não definida'}</small>`;
+    }
+
+    function salvarAtletasNaQuadra() {
+        sessionStorage.setItem(
+            'atletas_quadras_ids',
+            JSON.stringify(atletasEquipe.filter(atleta => atleta.emQuadra).map(atleta => atleta.id))
+        );
+        sessionStorage.setItem('posicoes_quadras', JSON.stringify(posicoesQuadra));
+        salvarEstadoNoNavegador();
+    }
+
+    function chaveTitularesConfirmadas() {
+        return `titulares_confirmadas_${sessionStorage.getItem('partida_id') || 'sem-partida'}`;
+    }
+
+    function objetoPosicao(atletaId) {
+        const atleta = listaAtletas.find(item => item.id === Number(atletaId));
+        return atleta ? {
+            id: atleta.id,
+            num: atleta.numero ? String(atleta.numero) : '-',
+            funcao: atleta.funcao || null
+        } : null;
+    }
+
+    function atualizarVisorRodizio() {
+        const idsVisuais = ['pos-4', 'pos-3', 'pos-2', 'pos-5', 'pos-6', 'pos-1'];
+        idsVisuais.forEach((id, index) => {
+            const posicao = document.getElementById(id);
+            if (posicao) posicao.textContent = posicoesQuadra[index]?.num || '-';
+        });
+    }
+
+    function salvarEstadoNoNavegador() {
+        sessionStorage.setItem('posicoes_quadra', JSON.stringify(posicoesQuadra));
+        sessionStorage.setItem('placar_local_time1', placarEquipeEl?.innerText || '0');
+        sessionStorage.setItem('placar_local_time2', placarAdversarioEl?.innerText || '0');
+    }
+
+    function carregarEstadoSalvo() {
+        const titularesConfirmadas = sessionStorage.getItem(chaveTitularesConfirmadas()) === 'true';
+        if (!titularesConfirmadas) return;
+
+        const quadraSalva = JSON.parse(sessionStorage.getItem('posicoes_quadra') || 'null');
+        if (Array.isArray(quadraSalva) && quadraSalva.length === 6) {
+            posicoesQuadra = quadraSalva;
+            atualizarVisorRodizio();
+        }
+
+        const p1 = sessionStorage.getItem('placar_local_time1');
+        const p2 = sessionStorage.getItem('placar_local_time2');
+        if (p1 !== null && p2 !== null) {
+            placarEquipeEl.innerText = String(Number(p1) || 0);
+            placarAdversarioEl.innerText = String(Number(p2) || 0);
+        }
+    }
+
+    function clicarBotaoEscalacao() {
+        const botao = document.getElementById('btn-escalacao');
+        if (!botao) return;
+
+        if (!modoEscalacao) {
+            modoEscalacao = true;
+            posicoesQuadra = [null, null, null, null, null, null];
+            atletasEquipe.forEach(atleta => { atleta.emQuadra = false; });
+            atletasNaQuadra = [];
+            sessionStorage.removeItem(chaveTitularesConfirmadas());
+            salvarAtletasNaQuadra();
+            atualizarVisorRodizio();
+            renderizarAtletasNaTela();
+            botao.style.background = '#dc3545';
+            botao.textContent = '🛑 Escolha as 6 na lista...';
+            return;
+        }
+
+        if (!posicoesQuadra.includes(null)) {
+            finalizarModoEscalacao();
+            botao.style.background = '#6c757d';
+            botao.textContent = '📋 Redefinir Titulares';
+        } else {
+            alert('Ainda faltam jogadores! Selecione os 6 titulares.');
+        }
+    }
+
+    function finalizarModoEscalacao() {
+        modoEscalacao = false;
+        atletasEquipe.forEach(atleta => {
+            atleta.emQuadra = posicoesQuadra.some(posicao => posicao?.id === atleta.id);
+        });
+        atletasNaQuadra = atletasEquipe.filter(atleta => atleta.emQuadra).map(atleta => atleta.id);
+        sessionStorage.setItem(chaveTitularesConfirmadas(), 'true');
+        salvarAtletasNaQuadra();
+        const botao = document.getElementById('btn-escalacao');
+        if (botao) {
+            botao.style.background = '#28a745';
+            botao.textContent = '📋 Titulares Definidas';
+        }
+        renderizarAtletasNaTela();
+    }
+
+    function girarRodizio() {
+        if (posicoesQuadra.includes(null)) {
+            alert('Defina as 6 titulares primeiro clicando no botão verde!');
+            return;
+        }
+        posicoesQuadra = [
+            posicoesQuadra[3],
+            posicoesQuadra[0],
+            posicoesQuadra[1],
+            posicoesQuadra[4],
+            posicoesQuadra[5],
+            posicoesQuadra[2]
+        ];
+        salvarAtletasNaQuadra();
+        atualizarVisorRodizio();
+    }
+
+    function aplicarFormacaoTatica() {
+        const selectEl = document.getElementById('select-formacao');
+        if (!selectEl) return;
+        const tipo = selectEl.value;
+
+        if (posicoesQuadra.includes(null)) {
+            alert('Defina as 6 titulares na quadra antes de mudar a formação!');
+            selectEl.value = 'livre';
+            return;
+        }
+
+        if (tipo === 'livre' || tipo === '6x0') {
+            sessionStorage.setItem('formacao_tatica', tipo);
+            salvarAtletasNaQuadra();
+            atualizarVisorRodizio();
+            return;
+        }
+
+        posicoesQuadra.forEach(posicao => {
+            if (posicao?.funcao) posicao.funcao = String(posicao.funcao).toUpperCase();
+        });
+
+        if (tipo === '5x1') {
+            const idxLev = posicoesQuadra.findIndex(posicao => posicao?.funcao === 'LEV');
+            const idxOp = posicoesQuadra.findIndex(posicao => posicao?.funcao === 'OP');
+
+            if (idxLev === -1 || idxOp === -1) {
+                alert('Atenção: o sistema 5x1 exige exatamente um Levantador (LEV) e um Oposto (OP) nas titulares.');
+                selectEl.value = 'livre';
+                return;
+            }
+
+            if (Math.abs(idxLev - idxOp) !== 3) {
+                const diagonalDoLev = (idxLev + 3) % 6;
+                [posicoesQuadra[diagonalDoLev], posicoesQuadra[idxOp]] = [
+                    posicoesQuadra[idxOp],
+                    posicoesQuadra[diagonalDoLev]
+                ];
+            }
+        } else if (tipo === '4x2') {
+            const indicesLevs = posicoesQuadra
+                .map((posicao, index) => posicao?.funcao === 'LEV' ? index : -1)
+                .filter(index => index !== -1);
+
+            if (indicesLevs.length < 2) {
+                alert('Atenção: o sistema 4x2 exige exatamente dois Levantadores (LEV) nas titulares.');
+                selectEl.value = 'livre';
+                return;
+            }
+
+            const idx1 = indicesLevs[0];
+            const idx2 = indicesLevs[1];
+            if (Math.abs(idx1 - idx2) !== 3) {
+                const diagonalDoPrimeiro = (idx1 + 3) % 6;
+                [posicoesQuadra[diagonalDoPrimeiro], posicoesQuadra[idx2]] = [
+                    posicoesQuadra[idx2],
+                    posicoesQuadra[diagonalDoPrimeiro]
+                ];
+            }
+        }
+
+        sessionStorage.setItem('formacao_tatica', tipo);
+        salvarAtletasNaQuadra();
+        atualizarVisorRodizio();
+    }
+
+    function organizarEmOposicao(posicoes, indicePrincipal, indiceOposto) {
+        const diagonais = [[0, 4], [1, 5], [2, 3]];
+        const resultado = [...posicoes];
+        const diagonal = diagonais.find(par => par.includes(indicePrincipal));
+        if (!diagonal || diagonal.includes(indiceOposto)) return resultado;
+
+        const destinoOposto = diagonal.find(indice => indice !== indicePrincipal);
+        [resultado[destinoOposto], resultado[indiceOposto]] = [
+            resultado[indiceOposto],
+            resultado[destinoOposto]
+        ];
+        return resultado;
+    }
+
+    function renderizarAtletasNaTela() {
+        const time2Ids = JSON.parse(sessionStorage.getItem('time2_ids') || '[]');
+        let htmlBotoes = '';
+        const time1 = modoEscalacao ? atletasEquipe : atletasEquipe.filter(a => a.emQuadra);
+        if (time1.length > 0) {
+            htmlBotoes += '<div class="titulo-time">SEU TIME</div>';
+            htmlBotoes += time1.map(a => `
+                <button type="button" class="btn-selecao btn-time1 btn-atleta" data-id="${a.id}" data-time="1">
+                    ${formatarAtleta(a)}
+                </button>
+            `).join('');
+        }
+
+        const time2 = listaAtletas.filter(a => time2Ids.includes(a.id));
+        if (time2.length > 0) {
+            htmlBotoes += '<div class="titulo-time">ADVERSÁRIO</div>';
+            htmlBotoes += time2.map(a => `
+                <button type="button" class="btn-selecao btn-time2 btn-atleta" data-id="${a.id}" data-time="2">
+                    ${formatarAtleta(a)}
+                </button>
+            `).join('');
+        }
+
+        gridJogadoras.innerHTML = htmlBotoes || '<p>Nenhuma atleta escalada.</p>';
+        document.getElementById('btn-substituicao').hidden = time1.length !== 6;
+
+        document.querySelectorAll('.btn-atleta').forEach(botao => {
+            botao.addEventListener('click', () => {
+                document.querySelectorAll('.btn-atleta').forEach(b => b.classList.remove('selecionado'));
+                botao.classList.add('selecionado');
+                if (modoEscalacao && botao.dataset.time === '1') {
+                    const atletaId = Number(botao.dataset.id);
+                    if (!posicoesQuadra.some(posicao => posicao?.id === atletaId)) {
+                        const indexVazio = posicoesQuadra.indexOf(null);
+                        if (indexVazio !== -1) {
+                            const atleta = atletasEquipe.find(item => item.id === atletaId);
+                            posicoesQuadra[indexVazio] = {
+                                id: atletaId,
+                                num: atleta?.numero ? String(atleta.numero) : '-',
+                                funcao: atleta?.funcao || null
+                            };
+                            atualizarVisorRodizio();
+                        }
+                    }
+                    if (!posicoesQuadra.includes(null)) {
+                        const botaoEscalacao = document.getElementById('btn-escalacao');
+                        if (botaoEscalacao) {
+                            botaoEscalacao.style.background = '#28a745';
+                            botaoEscalacao.textContent = '✅ Confirmar Titulares';
+                        }
+                    }
+                    return;
+                }
+                atletaSelecionada = botao.dataset.id;
+            });
+        });
+
+    }
+
+    function abrirModalSubstituicao() {
+        const quadra = atletasEquipe.filter(atleta => atleta.emQuadra);
+        const banco = atletasEquipe.filter(atleta => !atleta.emQuadra);
+        if (banco.length === 0) {
+            alert('Não há atletas no banco para esta troca.');
+            return;
+        }
+
+        const selectQuadra = document.getElementById('select-quadra');
+        selectQuadra.innerHTML = '<option value="">Selecione uma atleta...</option>';
+        quadra.forEach(atleta => {
+            selectQuadra.insertAdjacentHTML(
+                'beforeend',
+                `<option value="${atleta.id}">${atleta.nome} (${atleta.posicao || 'Posição não definida'})</option>`
+            );
+        });
+
+        const selectBanco = document.getElementById('select-banco');
+        selectBanco.innerHTML = '<option value="">Selecione uma atleta...</option>';
+        banco.forEach(atleta => {
+            selectBanco.insertAdjacentHTML(
+                'beforeend',
+                `<option value="${atleta.id}">${atleta.nome} (${atleta.posicao || 'Posição não definida'})</option>`
+            );
+        });
+        document.getElementById('modal-substituicao').style.display = 'flex';
+    }
+
+    function fecharModalSubstituicao() {
+        document.getElementById('modal-substituicao').style.display = 'none';
+        atletaParaSair = null;
+    }
+
+    function confirmarSubstituicao() {
+        atletaParaSair = Number(document.getElementById('select-quadra').value);
+        const atletaQueEntra = Number(document.getElementById('select-banco').value);
+        if (!atletaParaSair || !atletaQueEntra) {
+            alert('Selecione alguém do banco para entrar.');
+            return;
+        }
+
+        atletasEquipe.forEach(atleta => {
+            if (atleta.id === atletaParaSair) atleta.emQuadra = false;
+            if (atleta.id === atletaQueEntra) atleta.emQuadra = true;
+        });
+        const atletaQueEntraObj = atletasEquipe.find(atleta => atleta.id === atletaQueEntra);
+        if (!atletaQueEntraObj) {
+            alert('Erro ao identificar o jogador reserva.');
+            return;
+        }
+        const indiceNaQuadra = posicoesQuadra.findIndex(posicao => posicao?.id === atletaParaSair);
+        if (indiceNaQuadra !== -1) {
+            posicoesQuadra[indiceNaQuadra] = {
+                id: atletaQueEntra,
+                num: atletaQueEntraObj?.numero ? String(atletaQueEntraObj.numero) : '-',
+                funcao: atletaQueEntraObj.funcao ? String(atletaQueEntraObj.funcao).toUpperCase() : null
+            };
+        }
+        atletasNaQuadra = atletasEquipe.filter(atleta => atleta.emQuadra).map(atleta => atleta.id);
+        salvarAtletasNaQuadra();
+        renderizarAtletasNaTela();
+        atualizarVisorRodizio();
+        fecharModalSubstituicao();
+    }
+
+    function abrirModalEscalacaoInicial() {
+        const listaTitulares = document.getElementById('lista-titulares');
+        listaTitulares.innerHTML = atletasEquipe.map(atleta => `
+            <label class="opcao-titular">
+                <input type="checkbox" value="${atleta.id}" ${atleta.emQuadra ? 'checked' : ''}>
+                <span>${atleta.nome}<small>${atleta.posicao || 'Posição não definida'}</small></span>
+            </label>
+        `).join('');
+        document.getElementById('modal-escalacao-inicial').style.display = 'flex';
+    }
+
+    function fecharModalEscalacaoInicial() {
+        document.getElementById('modal-escalacao-inicial').style.display = 'none';
+    }
+
+    function confirmarTitulares() {
+        const selecionadas = [...document.querySelectorAll('#lista-titulares input:checked')]
+            .map(input => Number(input.value));
+        if (selecionadas.length !== 6) {
+            alert('Por favor, selecione exatamente 6 titulares!');
+            return;
+        }
+
+        atletasEquipe.forEach(atleta => {
+            atleta.emQuadra = selecionadas.includes(atleta.id);
+        });
+        atletasNaQuadra = selecionadas;
+        sessionStorage.setItem(chaveTitularesConfirmadas(), 'true');
+        salvarAtletasNaQuadra();
+        fecharModalEscalacaoInicial();
+        renderizarAtletasNaTela();
+    }
+
+    document.getElementById('btn-substituicao')?.addEventListener('click', abrirModalSubstituicao);
+    document.getElementById('btn-cancelar-substituicao')?.addEventListener('click', fecharModalSubstituicao);
+    document.getElementById('btn-confirmar-substituicao')?.addEventListener('click', confirmarSubstituicao);
+    document.getElementById('btn-confirmar-titulares')?.addEventListener('click', confirmarTitulares);
+
+    // Carrega as atletas e mantém a escalação de quadra mesmo após substituições.
     async function carregarJogadorasPainel() {
         try {
             const resposta = await fetch(`${API_URL}/atletas`, { headers: authHeaders() });
-            const atletas = await resposta.json();
-            
+            const dadosDaApi = await resposta.json();
+            listaAtletas = dadosDaApi.map(atleta => ({ ...atleta, emQuadra: false }));
             if (!resposta.ok) { gridJogadoras.innerHTML = '<p>Erro ao carregar</p>'; return; }
 
-            // Resgata os times da memória
             let time1Ids = JSON.parse(sessionStorage.getItem('time1_ids') || '[]');
             const time2Ids = JSON.parse(sessionStorage.getItem('time2_ids') || '[]');
+            if (time1Ids.length === 0 && time2Ids.length === 0) time1Ids = listaAtletas.map(a => a.id);
 
-            // Se o scout foi aberto diretamente, usa todas as atletas no seu time.
-            if (time1Ids.length === 0 && time2Ids.length === 0) {
-                time1Ids = atletas.map(a => a.id);
+            atletasEquipe = listaAtletas.filter(atleta => time1Ids.includes(atleta.id));
+            const titularesConfirmadas = sessionStorage.getItem(chaveTitularesConfirmadas()) === 'true';
+            const quadraSalva = JSON.parse(sessionStorage.getItem('atletas_quadras_ids') || 'null');
+            const posicoesSalvas = JSON.parse(sessionStorage.getItem('posicoes_quadras') || 'null');
+            if (titularesConfirmadas && Array.isArray(posicoesSalvas) && posicoesSalvas.length === 6) {
+                const posicoesConvertidas = posicoesSalvas.map(posicao => (
+                    typeof posicao === 'object' && posicao !== null
+                        ? { ...posicao, funcao: posicao.funcao || objetoPosicao(posicao.id)?.funcao || null }
+                        : objetoPosicao(posicao)
+                ));
+                posicoesQuadra = posicoesConvertidas.every(posicao => posicao && time1Ids.includes(posicao.id))
+                    ? posicoesConvertidas
+                    : [null, null, null, null, null, null];
             }
-
-            let htmlBotoes = '';
-
-            const time1 = atletas.filter(a => time1Ids.includes(a.id));
-            if (time1.length > 0) {
-                htmlBotoes += `<div class="titulo-time">SEU TIME</div>`;
-                htmlBotoes += time1.map(a => `
-                    <button type="button" class="btn-selecao btn-time1 btn-atleta" data-id="${a.id}" data-time="1">
-                        ${a.numero ? a.numero + ' - ' : ''}${a.nome}
-                    </button>
-                `).join('');
+            if (titularesConfirmadas && posicoesQuadra.includes(null) && Array.isArray(quadraSalva) && quadraSalva.length === 6) {
+                posicoesQuadra = quadraSalva
+                    .filter(id => time1Ids.includes(id))
+                    .map(id => objetoPosicao(id));
             }
-
-            const time2 = atletas.filter(a => time2Ids.includes(a.id));
-            if (time2.length > 0) {
-                htmlBotoes += `<div class="titulo-time">ADVERSÁRIO</div>`;
-                htmlBotoes += time2.map(a => `
-                    <button type="button" class="btn-selecao btn-time2 btn-atleta" data-id="${a.id}" data-time="2">
-                        ${a.numero ? a.numero + ' - ' : ''}${a.nome}
-                    </button>
-                `).join('');
+            if (Array.isArray(quadraSalva) && quadraSalva.length === 6) {
+                atletasEquipe.forEach(atleta => { atleta.emQuadra = quadraSalva.includes(atleta.id); });
             }
-
-            gridJogadoras.innerHTML = htmlBotoes;
-
-            document.querySelectorAll('.btn-atleta').forEach(botao => {
-                botao.addEventListener('click', () => {
-                    document.querySelectorAll('.btn-atleta').forEach(b => b.classList.remove('selecionado'));
-                    botao.classList.add('selecionado');
-                    atletaSelecionada = botao.dataset.id;
-                });
-            });
+            atletasNaQuadra = atletasEquipe.filter(atleta => atleta.emQuadra).map(atleta => atleta.id);
+            renderizarAtletasNaTela();
+            atualizarVisorRodizio();
         } catch (erro) {
             console.error(erro);
         }
     }
     carregarJogadorasPainel();
+
+    document.getElementById('btn-escalacao')?.addEventListener('click', clicarBotaoEscalacao);
+    document.getElementById('btn-girar-rodizio')?.addEventListener('click', girarRodizio);
+    document.getElementById('select-formacao')?.addEventListener('change', aplicarFormacaoTatica);
+
+    carregarEstadoSalvo();
+    const formacaoSalva = sessionStorage.getItem('formacao_tatica');
+    if (formacaoSalva && document.getElementById('select-formacao')) {
+        document.getElementById('select-formacao').value = formacaoSalva;
+    }
 
     document.querySelectorAll('.btn-fundamento').forEach(botao => {
         botao.addEventListener('click', () => {
@@ -569,7 +1005,7 @@ if (placarEquipeEl) {
 
             if (!partidaId) { alert('Nenhuma partida em andamento.'); return; }
             if (!atletaSelecionada || !fundamentoSelecionado) {
-                alert('Faltou algo! Selecione 1 Jogadora e 1 Fundamento primeiro.');
+                alert('Faltou algo! Selecione 1 Jogador e 1 Fundamento primeiro.');
                 return;
             }
 
@@ -605,6 +1041,7 @@ if (placarEquipeEl) {
             } catch (erro) {
                 console.error('Erro de conexão ao salvar evento:', erro);
             }
+            salvarEstadoNoNavegador();
         });
     });
 
@@ -614,20 +1051,80 @@ if (placarEquipeEl) {
             const valor = parseInt(alvo.innerText);
             if (botao.dataset.acao === 'mais') alvo.innerText = valor + 1;
             if (botao.dataset.acao === 'menos' && valor > 0) alvo.innerText = valor - 1;
+            salvarEstadoNoNavegador();
         });
     });
+
+    document.getElementById('btn-erro-adversario')?.addEventListener('click', marcarPontoAdversario);
+
+    function marcarPontoAdversario() {
+        placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+        salvarEstadoNoNavegador();
+    }
 
     const btnMaisAcoes = document.getElementById('btn-mais-acoes');
     const sheetMaisAcoes = document.getElementById('sheet-mais-acoes');
     const btnFecharSheet = document.getElementById('btn-fechar-sheet');
     const btnProximoSet = document.getElementById('btn-proximo-set');
-    const btnPdfPartida = document.getElementById('btn-pdf-partida');
     const btnFinalizar = document.getElementById('btn-finalizar-jogo');
     const modalFinalizar = document.getElementById('modal-finalizar');
-    const btnWhatsapp = document.getElementById('btn-whatsapp');
+    const telaFimJogo = document.getElementById('tela-fim-jogo');
+    const btnVerEstatisticas = document.getElementById('btn-ver-estatisticas');
+
+    async function abrirEstatisticasParciais() {
+        const partidaId = sessionStorage.getItem('partida_id');
+        const modal = document.getElementById('modal-parcial');
+        const conteudo = document.getElementById('conteudo-estatisticas-parciais');
+        if (!partidaId || !modal || !conteudo) {
+            alert('Nenhuma partida ativa.');
+            return;
+        }
+
+        modal.style.display = 'flex';
+        conteudo.textContent = 'Carregando...';
+
+        try {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/parcial`, {
+                headers: authHeaders()
+            });
+            if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+
+            const dados = await resposta.json();
+            const estatisticas = dados.estatisticas || [];
+            const placarTime1 = Number(dados.placar_time1 || 0) + Number(placarEquipeEl.innerText || 0);
+            const placarTime2 = Number(dados.placar_time2 || 0) + Number(placarAdversarioEl.innerText || 0);
+
+            conteudo.innerHTML = `
+                <p><strong>Placar Atual:</strong> ${placarTime1} x ${placarTime2}</p>
+                <h4>Estatísticas por Jogador</h4>
+                <ul class="estatisticas-parciais-lista">
+                    ${estatisticas.length ? estatisticas.map(est => `
+                        <li>
+                            Jogador ${est.numero ? `#${est.numero} ` : ''}${est.nome}:
+                            Ataques: ${est.ataques} · Defesas: ${est.defesas} ·
+                            Levantamentos: ${est.levantamentos} · Pontos: ${est.pontos}
+                        </li>
+                    `).join('') : '<li>Nenhum scout registrado ainda.</li>'}
+                </ul>
+            `;
+        } catch (erro) {
+            console.error('Erro ao buscar estatísticas parciais:', erro);
+            conteudo.textContent = 'Não foi possível carregar as estatísticas parciais.';
+        }
+    }
+
+    function fecharEstatisticasParciais() {
+        const modal = document.getElementById('modal-parcial');
+        if (modal) modal.style.display = 'none';
+    }
 
     btnMaisAcoes?.addEventListener('click', () => sheetMaisAcoes.classList.remove('is-hidden'));
     btnFecharSheet?.addEventListener('click', () => sheetMaisAcoes.classList.add('is-hidden'));
+    btnVerEstatisticas?.addEventListener('click', () => {
+        sheetMaisAcoes.classList.add('is-hidden');
+        abrirEstatisticasParciais();
+    });
+    document.getElementById('btn-fechar-parcial')?.addEventListener('click', fecharEstatisticasParciais);
 
     btnProximoSet?.addEventListener('click', async () => {
         const partidaId = sessionStorage.getItem('partida_id');
@@ -661,6 +1158,7 @@ if (placarEquipeEl) {
 
             placarEquipeEl.innerText = '0';
             placarAdversarioEl.innerText = '0';
+            salvarEstadoNoNavegador();
             setSetAtual(setNumero + 1);
             if (setAtualVisor) setAtualVisor.textContent = `Set ${setNumero + 1}`;
             sheetMaisAcoes.classList.add('is-hidden');
@@ -670,16 +1168,78 @@ if (placarEquipeEl) {
         }
     });
 
-    btnPdfPartida?.addEventListener('click', () => {
+    async function gerarPdfDaPartida() {
         const partidaId = sessionStorage.getItem('partida_id');
-        if (partidaId) sessionStorage.setItem('partida_visualizada', partidaId);
-        window.location.href = 'relatorio.html';
-    });
+        const botaoPdf = document.getElementById('btn-gerar-pdf-final');
+        const botaoWhatsapp = document.getElementById('btn-whatsapp');
+        if (!partidaId || !botaoPdf) return;
 
-    btnWhatsapp?.addEventListener('click', () => {
-        const mensagem = encodeURIComponent(`Confira o scout da partida no Scout Vôlei! Set atual: ${getSetAtual()}`);
-        window.open(`https://wa.me/?text=${mensagem}`, '_blank');
-    });
+        botaoPdf.disabled = true;
+        botaoPdf.textContent = 'Gerando PDF...';
+
+        try {
+            const resposta = await fetch(`${API_URL}/partidas/${partidaId}/relatorio-pdf`, {
+                headers: authHeaders()
+            });
+            if (!resposta.ok) {
+                alert('Não foi possível gerar o PDF.');
+                return;
+            }
+
+            const blobPdf = await resposta.blob();
+            arquivoPdfGlobal = new File([blobPdf], `Scout_Partida_${partidaId}.pdf`, {
+                type: 'application/pdf'
+            });
+
+            const urlDownload = URL.createObjectURL(blobPdf);
+            const linkDownload = document.createElement('a');
+            linkDownload.href = urlDownload;
+            linkDownload.download = arquivoPdfGlobal.name;
+            document.body.appendChild(linkDownload);
+            linkDownload.click();
+            linkDownload.remove();
+            URL.revokeObjectURL(urlDownload);
+
+            sessionStorage.setItem('partida_visualizada', partidaId);
+            botaoWhatsapp.style.display = 'block';
+            botaoPdf.textContent = '📄 PDF Gerado';
+        } catch (erro) {
+            console.error('Erro ao gerar PDF:', erro);
+            alert('Não foi possível gerar o PDF.');
+        } finally {
+            botaoPdf.disabled = false;
+        }
+    }
+
+    async function compartilharWhatsApp() {
+        if (!arquivoPdfGlobal) {
+            alert('O PDF ainda não foi gerado!');
+            return;
+        }
+
+        if (navigator.canShare && navigator.canShare({ files: [arquivoPdfGlobal] })) {
+            try {
+                await navigator.share({
+                    title: 'Relatório de Scout',
+                    text: 'Aqui estão as estatísticas da nossa partida!',
+                    files: [arquivoPdfGlobal]
+                });
+            } catch (erro) {
+                console.log('Compartilhamento cancelado ou falhou', erro);
+            }
+            return;
+        }
+
+        alert('Seu dispositivo não suporta o envio direto de arquivos. O PDF já foi salvo nos seus downloads; basta enviá-lo pelo WhatsApp Web.');
+    }
+
+    function voltarParaInicio() {
+        sessionStorage.removeItem('partida_id');
+        sessionStorage.removeItem('partida_em_andamento');
+        sessionStorage.removeItem('partida_finalizada');
+        sessionStorage.removeItem('partida_visualizada');
+        window.location.href = 'dashboard.html';
+    }
 
     btnFinalizar?.addEventListener('click', () => {
         sheetMaisAcoes.classList.add('is-hidden');
@@ -699,14 +1259,32 @@ if (placarEquipeEl) {
                 method: 'PATCH',
                 headers: authHeaders()
             });
-            if (resposta.ok) {
-                sessionStorage.removeItem('partida_id');
-                window.location.href = 'historico.html';
+            if (!resposta.ok) {
+                if (resposta.status === 404) {
+                    alert('Esta partida não foi encontrada ou não pertence ao usuário atual. Inicie uma nova partida.');
+                    sessionStorage.removeItem('partida_id');
+                    sessionStorage.removeItem('partida_em_andamento');
+                    sessionStorage.removeItem('partida_finalizada');
+                } else {
+                    alert('Não foi possível finalizar a partida. Tente novamente.');
+                }
+                return;
             }
+
+            sessionStorage.setItem('partida_finalizada', 'true');
+            sessionStorage.removeItem('partida_em_andamento');
+            modalFinalizar.classList.add('is-hidden');
+            document.getElementById('sheet-mais-acoes').classList.add('is-hidden');
+            document.getElementById('main-scout').hidden = true;
+            telaFimJogo.hidden = false;
         } catch (erro) {
             console.error('Erro ao finalizar partida:', erro);
         }
     });
+
+    document.getElementById('btn-gerar-pdf-final')?.addEventListener('click', gerarPdfDaPartida);
+    document.getElementById('btn-whatsapp')?.addEventListener('click', compartilharWhatsApp);
+    document.getElementById('btn-voltar-inicio-final')?.addEventListener('click', voltarParaInicio);
 }
 
 // ---------- HISTÓRICO (historico.html) ----------
@@ -781,6 +1359,8 @@ async function carregarHistorico() {
                     // Deixa essa partida como a "ativa" e vai direto pro scout
                     sessionStorage.setItem('partida_id', botao.dataset.id);
                     sessionStorage.setItem('set_atual', 1);
+                    sessionStorage.setItem('partida_em_andamento', 'true');
+                    sessionStorage.removeItem('partida_finalizada');
                     window.location.href = 'scout.html';
 
                 } catch (erro) {

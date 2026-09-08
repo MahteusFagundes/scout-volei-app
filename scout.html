@@ -38,13 +38,40 @@
             </div>
         </div>
 
+        <button type="button" id="btn-erro-adversario" class="btn-erro-adversario">
+            Ponto (Erro Adversário)
+        </button>
+
+        <div id="painel-rodizio">
+            <strong>Rodízio Atual</strong>
+            <div class="rodizio-divisor"></div>
+            <button type="button" id="btn-escalacao">📋 Definir Titulares</button>
+            <label class="label-formacao" for="select-formacao">Formação Tática:</label>
+            <select id="select-formacao">
+                <option value="livre">Livre / Padrão</option>
+                <option value="5x1">5x1 (1 Levantador + Oposto)</option>
+                <option value="4x2">4x2 (2 Levantadores)</option>
+                <option value="6x0">6x0 (Escolar / Sem posições)</option>
+            </select>
+            <div class="grid-quadra">
+                <div class="pos-quadra" id="pos-4">-</div>
+                <div class="pos-quadra" id="pos-3">-</div>
+                <div class="pos-quadra" id="pos-2">-</div>
+                <div class="pos-quadra" id="pos-5">-</div>
+                <div class="pos-quadra" id="pos-6">-</div>
+                <div class="pos-quadra" id="pos-1">-</div>
+            </div>
+            <button type="button" id="btn-girar-rodizio">🔄 Girar</button>
+        </div>
+
         <!-- PAINEL DE AÇÕES -->
         <div class="painel-scout">
             
-            <h3>1. Jogadora</h3>
+            <h3>1. Jogador</h3>
             <div class="grid-botoes" id="grid-jogadoras">
-                <p>Carregando jogadoras...</p>
+                <p>Carregando jogadores...</p>
             </div>
+            <button type="button" id="btn-substituicao" class="btn-substituicao-principal">🔄 Fazer Substituição</button>
 
             <h3>2. Fundamento</h3>
             <div class="grid-botoes" id="grid-fundamentos">
@@ -52,6 +79,8 @@
                 <button type="button" class="btn-selecao btn-fundamento" data-val="ataque">Ataque</button>
                 <button type="button" class="btn-selecao btn-fundamento" data-val="recepcao">Recepção</button>
                 <button type="button" class="btn-selecao btn-fundamento" data-val="bloqueio">Bloqueio</button>
+                <button type="button" class="btn-selecao btn-fundamento" data-val="levantamento">Levantamento</button>
+                <button type="button" class="btn-selecao btn-fundamento" data-val="defesa">Defesa</button>
             </div>
 
             <h3>3. Resultado (Salva automático)</h3>
@@ -71,8 +100,7 @@
     <div id="sheet-mais-acoes" class="is-hidden">
         <div class="sheet-content">
             <button type="button" id="btn-proximo-set" class="btn-blue">Fechar Set Atual</button>
-            <button type="button" id="btn-pdf-partida">📄 Relatório / PDF</button>
-            <button type="button" id="btn-whatsapp">📱 Compartilhar WhatsApp</button>
+            <button type="button" id="btn-ver-estatisticas">📊 Ver Estatísticas</button>
             <button type="button" id="btn-zerar-set">Zerar Set Atual</button>
             <button type="button" id="btn-finalizar-jogo" class="btn-red">Finalizar Partida</button>
             <button type="button" id="btn-fechar-sheet">Voltar ao Jogo</button>
@@ -92,6 +120,53 @@
             </div>
         </div>
     </div>
+
+    <div id="modal-escalacao-inicial" class="modal-oculto">
+        <div class="modal-conteudo">
+            <h3>Escalação inicial</h3>
+            <p>Selecione exatamente 6 titulares para começar o set.</p>
+            <div id="lista-titulares" class="lista-titulares"></div>
+            <button type="button" id="btn-confirmar-titulares" class="btn-confirmar-substituicao">Confirmar titulares</button>
+        </div>
+    </div>
+
+    <div id="modal-substituicao" class="modal-oculto">
+        <div class="modal-conteudo">
+            <h3>Substituição</h3>
+            <label for="select-quadra">Quem sai (quadra):</label>
+            <select id="select-quadra">
+                <option value="">Selecione uma atleta...</option>
+            </select>
+
+            <label for="select-banco">Quem entra (banco):</label>
+            <select id="select-banco">
+                <option value="">Selecione uma atleta...</option>
+            </select>
+
+            <div class="modal-substituicao-acoes">
+                <button type="button" id="btn-cancelar-substituicao">Cancelar</button>
+                <button type="button" id="btn-confirmar-substituicao" class="btn-confirmar-substituicao">Confirmar Troca</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-parcial" class="modal-oculto">
+        <div class="modal-conteudo modal-estatisticas-parciais">
+            <h3>Desempenho Parcial</h3>
+            <div id="conteudo-estatisticas-parciais">Carregando...</div>
+            <button type="button" id="btn-fechar-parcial" class="btn-fechar-parcial">Fechar</button>
+        </div>
+    </div>
+
+    <section id="tela-fim-jogo" class="tela-fim-jogo" hidden>
+        <h2>Partida Encerrada!</h2>
+        <p>Gere o relatório para analisar o desempenho.</p>
+        <div class="tela-fim-acoes">
+            <button type="button" id="btn-gerar-pdf-final">📄 Gerar Relatório PDF</button>
+            <button type="button" id="btn-whatsapp" style="display: none;">💬 Compartilhar PDF no WhatsApp</button>
+            <button type="button" id="btn-voltar-inicio-final">🏠 Voltar para o Início</button>
+        </div>
+    </section>
 
     <nav class="bottom-nav">
         <a href="dashboard.html" aria-label="Início">🏠</a>

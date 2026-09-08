@@ -7,7 +7,7 @@ from auth_utils import verificar_dono
 atletas_bp = Blueprint("atletas", __name__)
 
 
-# escalacao.html -> lista de checkboxes (só as jogadoras do usuário logado)
+# escalacao.html -> lista de checkboxes (só os jogadores do usuário logado)
 @atletas_bp.route("/api/atletas", methods=["GET"])
 @jwt_required()
 def listar_atletas():
@@ -27,6 +27,7 @@ def criar_atleta():
         nome=dados["nome"],
         numero=dados.get("numero"),
         posicao=dados.get("posicao"),
+        funcao=dados.get("funcao") or None,
         usuario_id=int(get_jwt_identity()),
     )
     db.session.add(atleta)
@@ -35,7 +36,7 @@ def criar_atleta():
     return jsonify(atleta.to_dict()), 201
 
 
-# escalacao.html -> botão de remover jogadora que não treina mais.
+# escalacao.html -> botão de remover jogador que não treina mais.
 # Não apaga de verdade (isso quebraria o histórico de partidas antigas),
 # só marca como inativa e ela some das próximas escalações.
 @atletas_bp.route("/api/atletas/<int:atleta_id>", methods=["DELETE"])

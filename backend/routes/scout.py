@@ -63,7 +63,7 @@ def listar_sets(partida_id):
     ]), 200
 
 
-# scout.html -> form "Registrar" (jogadora + fundamento + resultado)
+# scout.html -> form "Registrar" (jogador + fundamento + resultado)
 @scout_bp.route("/api/partidas/<int:partida_id>/scout", methods=["POST"])
 @jwt_required()
 def registrar_evento(partida_id):
@@ -76,12 +76,12 @@ def registrar_evento(partida_id):
     if faltando:
         return jsonify({"erro": f"campos obrigatórios: {', '.join(faltando)}"}), 400
 
-    # Garante que a jogadora pertence ao usuário logado. Sem isso, seria
-    # possível registrar (e depois ver o nome de) uma jogadora de outro
+    # Garante que o jogador pertence ao usuário logado. Sem isso, seria
+    # possível registrar (e depois ver o nome de) um jogador de outro
     # técnico só adivinhando o id dela.
     atleta = Atleta.query.get(dados["jogadora"])
     if not atleta or atleta.usuario_id != int(get_jwt_identity()):
-        return jsonify({"erro": "jogadora inválida"}), 400
+        return jsonify({"erro": "jogador inválido"}), 400
 
     evento = Scout(
         partida_id=partida_id,

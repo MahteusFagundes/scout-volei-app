@@ -18,6 +18,7 @@ CREATE TABLE atletas (
     nome          VARCHAR(120) NOT NULL,
     numero        INT,
     posicao       VARCHAR(40),
+    funcao        VARCHAR(3),
     ativo         BOOLEAN DEFAULT TRUE
 );
 
@@ -61,7 +62,7 @@ CREATE TABLE scouts (
     partida_id    INT NOT NULL,
     atleta_id     INT NOT NULL,
     set_numero    INT NOT NULL,
-    fundamento    ENUM('saque', 'ataque', 'recepcao', 'bloqueio') NOT NULL,
+    fundamento    ENUM('saque', 'ataque', 'recepcao', 'bloqueio', 'levantamento', 'defesa') NOT NULL,
     resultado     ENUM('ponto', 'acerto', 'erro') NOT NULL,
     criado_em     DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (partida_id) REFERENCES partidas(id) ON DELETE CASCADE,
