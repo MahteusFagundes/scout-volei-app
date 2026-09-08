@@ -515,7 +515,11 @@ formEscalacao?.addEventListener('submit', async (evento) => {
         const resposta = await fetch(`${API_URL}/partidas/${partidaId}/escalacao`, {
             method: 'POST',
             headers: authHeaders(),
-            body: JSON.stringify({ time1, time2 })
+            body: JSON.stringify({
+                time1,
+                time2,
+                atletas_ids: time1
+            })
         });
 
         const dados = await resposta.json();

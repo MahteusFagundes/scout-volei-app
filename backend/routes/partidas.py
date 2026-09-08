@@ -50,15 +50,31 @@ def obter_partida(partida_id):
 
 
 # escalacao.html -> POST { "time1": [ids], "time2": [ids] }
+# "atletas_ids" também é aceito como alias de "time1" para clientes novos.
 @partidas_bp.route("/api/partidas/<int:partida_id>/escalacao", methods=["POST"])
 @jwt_required()
 def definir_escalacao(partida_id):
     partida = Partida.query.get_or_404(partida_id)
     verificar_dono(partida.usuario_id)
 
-    dados = request.get_json(silent=True) or {}
-    ids_time1 = dados.get("time1", [])
+    dados = request.get_json(silent=True)
+    if not isinstance(dados, dict):
+        return jsonify({"erro": "o corpo da requisição deve ser um objeto JSON"}), 400
+
+    ids_time1 = dados.get("time1", dados.get("atletas_ids", []))
     ids_time2 = dados.get("time2", [])
+
+    if not isinstance(ids_time1, list) or not isinstance(ids_time2, list):
+        return jsonify({"erro": "as listas de atletas devem ser arrays"}), 400
+
+    if any(isinstance(atleta_id, bool) or not isinstance(atleta_id, int) for atleta_id in ids_time1 + ids_time2):
+        return jsonify({"erro": "os IDs dos jogadores devem ser números inteiros"}), 400
+
+    if len(set(ids_time1)) != len(ids_time1) or len(set(ids_time2)) != len(ids_time2):
+        return jsonify({"erro": "não repita jogadores na escalação"}), 400
+
+    if set(ids_time1) & set(ids_time2):
+        return jsonify({"erro": "um jogador não pode estar nos dois times"}), 400
 
     if not ids_time1 and not ids_time2:
         return jsonify({"erro": "selecione ao menos um jogador em algum dos times"}), 400
