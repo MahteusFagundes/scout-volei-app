@@ -930,14 +930,6 @@ if (placarEquipeEl) {
             const botaoAtleta = document.querySelector(`.btn-atleta[data-id="${atletaSelecionada}"]`);
             const timeDaJogadora = botaoAtleta ? botaoAtleta.dataset.time : '1';
 
-            if (resultado === 'ponto') {
-                if (timeDaJogadora === '1') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
-                else placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
-            } else if (resultado === 'erro') {
-                if (timeDaJogadora === '1') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
-                else placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
-            }
-
             const dadosEnvio = {
                 jogadora: Number(atletaSelecionada),
                 fundamento: fundamentoSelecionado,
@@ -946,18 +938,33 @@ if (placarEquipeEl) {
                 set_numero: getSetAtual()
             };
 
-            atletaSelecionada = null;
-            fundamentoSelecionado = null;
-            document.querySelectorAll('.selecionado').forEach(b => b.classList.remove('selecionado'));
-
             try {
-                await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
+                const resposta = await fetch(`${API_URL}/partidas/${partidaId}/scout`, {
                     method: 'POST',
                     headers: authHeaders(),
                     body: JSON.stringify(dadosEnvio)
                 });
+
+                const dadosResposta = await resposta.json().catch(() => ({}));
+                if (!resposta.ok) {
+                    throw new Error(dadosResposta.erro || `Não foi possível salvar o scout (HTTP ${resposta.status})`);
+                }
+
+                if (resultado === 'ponto') {
+                    if (timeDaJogadora === '1') placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+                    else placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+                } else if (resultado === 'erro') {
+                    if (timeDaJogadora === '1') placarAdversarioEl.innerText = parseInt(placarAdversarioEl.innerText) + 1;
+                    else placarEquipeEl.innerText = parseInt(placarEquipeEl.innerText) + 1;
+                }
+
+                atletaSelecionada = null;
+                fundamentoSelecionado = null;
+                document.querySelectorAll('.selecionado').forEach(b => b.classList.remove('selecionado'));
             } catch (erro) {
                 console.error('Erro de conexão ao salvar evento:', erro);
+                alert(erro.message || 'Não foi possível salvar o scout. Tente novamente.');
+                return;
             }
             salvarEstadoNoNavegador();
         });
