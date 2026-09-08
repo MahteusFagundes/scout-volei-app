@@ -114,7 +114,17 @@ def obter_estatisticas_parciais(partida_id):
             "levantamentos": 0,
             "pontos": 0,
             "erros": 0,
+            "fundamentos": {
+                fundamento: {"total": 0, "ponto": 0, "acerto": 0, "erro": 0}
+                for fundamento in NOMES_FUNDAMENTO
+            },
         })
+
+        estatistica_fundamento = dados["fundamentos"].get(evento.fundamento)
+        if estatistica_fundamento:
+            estatistica_fundamento["total"] += 1
+            estatistica_fundamento[evento.resultado] += 1
+
         if evento.fundamento == "ataque":
             dados["ataques"] += 1
         elif evento.fundamento == "defesa":

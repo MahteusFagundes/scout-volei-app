@@ -1025,9 +1025,11 @@ if (placarEquipeEl) {
                 <ul class="estatisticas-parciais-lista">
                     ${estatisticas.length ? estatisticas.map(est => `
                         <li>
-                            Jogador ${est.numero ? `#${est.numero} ` : ''}${est.nome}:
-                            Ataques: ${est.ataques} · Defesas: ${est.defesas} ·
-                            Levantamentos: ${est.levantamentos} · Pontos: ${est.pontos}
+                            <strong>Jogador ${est.numero ? `#${est.numero} ` : ''}${est.nome}</strong>
+                            <div>${Object.entries(est.fundamentos || {}).map(([fundamento, dadosFundamento]) => `
+                                <span>${NOMES_FUNDAMENTO[fundamento] || fundamento}: ${dadosFundamento.total}
+                                (${dadosFundamento.ponto} ponto(s), ${dadosFundamento.acerto} acerto(s), ${dadosFundamento.erro} erro(s))</span>
+                            `).join(' · ')}</div>
                         </li>
                     `).join('') : '<li>Nenhum scout registrado ainda.</li>'}
                 </ul>
