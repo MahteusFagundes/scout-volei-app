@@ -1018,21 +1018,49 @@ if (placarEquipeEl) {
             const estatisticas = dados.estatisticas || [];
             const placarTime1 = Number(dados.placar_time1 || 0) + Number(placarEquipeEl.innerText || 0);
             const placarTime2 = Number(dados.placar_time2 || 0) + Number(placarAdversarioEl.innerText || 0);
+            const totalFundamento = (est, fundamento) => est.fundamentos?.[fundamento]?.total || 0;
 
             conteudo.innerHTML = `
-                <p><strong>Placar Atual:</strong> ${placarTime1} x ${placarTime2}</p>
-                <h4>Estatísticas por Jogador</h4>
-                <ul class="estatisticas-parciais-lista">
-                    ${estatisticas.length ? estatisticas.map(est => `
-                        <li>
-                            <strong>Jogador ${est.numero ? `#${est.numero} ` : ''}${est.nome}</strong>
-                            <div>${Object.entries(est.fundamentos || {}).map(([fundamento, dadosFundamento]) => `
-                                <span>${NOMES_FUNDAMENTO[fundamento] || fundamento}: ${dadosFundamento.total}
-                                (${dadosFundamento.ponto} ponto(s), ${dadosFundamento.acerto} acerto(s), ${dadosFundamento.erro} erro(s))</span>
-                            `).join(' · ')}</div>
-                        </li>
-                    `).join('') : '<li>Nenhum scout registrado ainda.</li>'}
-                </ul>
+                <style>
+                    .tabela-scout { width: 100%; border-collapse: collapse; text-align: center; font-size: 14px; margin-top: 15px; }
+                    .tabela-scout th { background: #343a40; color: white; padding: 10px 5px; }
+                    .tabela-scout td { padding: 10px 5px; border-bottom: 1px solid #dee2e6; }
+                    .tabela-scout tr:nth-child(even) { background-color: #f8f9fa; }
+                    .tabela-scout tr:hover { background-color: #e2e6ea; }
+                    .placar-destaque { font-size: 24px; font-weight: bold; text-align: center; color: #007bff; margin-bottom: 10px; }
+                </style>
+                <div class="placar-destaque">Placar: ${placarTime1} x ${placarTime2}</div>
+                <h4 style="text-align: center; margin-bottom: 5px;">Desempenho das Atletas</h4>
+                <div style="overflow-x: auto;">
+                    <table class="tabela-scout">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left;">Atleta</th>
+                                <th>Ataques</th>
+                                <th>Bloqueios</th>
+                                <th>Saques</th>
+                                <th>Recepções</th>
+                                <th>Defesas</th>
+                                <th>Levantamentos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${estatisticas.length ? estatisticas.map(est => `
+                                <tr>
+                                    <td style="text-align: left; font-weight: bold;">${est.numero ? `#${est.numero} - ` : ''}${est.nome}</td>
+                                    <td>${totalFundamento(est, 'ataque')}</td>
+                                    <td>${totalFundamento(est, 'bloqueio')}</td>
+                                    <td>${totalFundamento(est, 'saque')}</td>
+                                    <td>${totalFundamento(est, 'recepcao')}</td>
+                                    <td>${totalFundamento(est, 'defesa')}</td>
+                                    <td>${totalFundamento(est, 'levantamento')}</td>
+                                </tr>
+                            `).join('') : `
+                                <tr><td colspan="7">Nenhum scout registrado ainda.</td></tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
             `;
         } catch (erro) {
             console.error('Erro ao buscar estatísticas parciais:', erro);
