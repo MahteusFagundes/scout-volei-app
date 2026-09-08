@@ -592,22 +592,6 @@ li:hover { transform: translateX(3px); border-left-color: var(--c-orange); }
 }
 #btn-escalacao { margin-bottom: 10px; background: #28a745; }
 #btn-girar-rodizio { background: #16294f; }
-.label-formacao {
-    display: block;
-    margin-bottom: 4px;
-    color: #333;
-    font-size: 11px;
-    font-weight: bold;
-    text-align: left;
-}
-#select-formacao {
-    width: 100%;
-    margin-bottom: 10px;
-    padding: 4px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 11px;
-}
 .grid-quadra {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

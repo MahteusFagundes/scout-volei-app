@@ -699,86 +699,6 @@ if (placarEquipeEl) {
         atualizarVisorRodizio();
     }
 
-    function aplicarFormacaoTatica() {
-        const selectEl = document.getElementById('select-formacao');
-        if (!selectEl) return;
-        const tipo = selectEl.value;
-
-        if (posicoesQuadra.includes(null)) {
-            alert('Defina as 6 titulares na quadra antes de mudar a formação!');
-            selectEl.value = 'livre';
-            return;
-        }
-
-        if (tipo === 'livre' || tipo === '6x0') {
-            sessionStorage.setItem('formacao_tatica', tipo);
-            salvarAtletasNaQuadra();
-            atualizarVisorRodizio();
-            return;
-        }
-
-        posicoesQuadra.forEach(posicao => {
-            if (posicao?.funcao) posicao.funcao = String(posicao.funcao).toUpperCase();
-        });
-
-        if (tipo === '5x1') {
-            const idxLev = posicoesQuadra.findIndex(posicao => posicao?.funcao === 'LEV');
-            const idxOp = posicoesQuadra.findIndex(posicao => posicao?.funcao === 'OP');
-
-            if (idxLev === -1 || idxOp === -1) {
-                alert('Atenção: o sistema 5x1 exige exatamente um Levantador (LEV) e um Oposto (OP) nas titulares.');
-                selectEl.value = 'livre';
-                return;
-            }
-
-            if (Math.abs(idxLev - idxOp) !== 3) {
-                const diagonalDoLev = (idxLev + 3) % 6;
-                [posicoesQuadra[diagonalDoLev], posicoesQuadra[idxOp]] = [
-                    posicoesQuadra[idxOp],
-                    posicoesQuadra[diagonalDoLev]
-                ];
-            }
-        } else if (tipo === '4x2') {
-            const indicesLevs = posicoesQuadra
-                .map((posicao, index) => posicao?.funcao === 'LEV' ? index : -1)
-                .filter(index => index !== -1);
-
-            if (indicesLevs.length < 2) {
-                alert('Atenção: o sistema 4x2 exige exatamente dois Levantadores (LEV) nas titulares.');
-                selectEl.value = 'livre';
-                return;
-            }
-
-            const idx1 = indicesLevs[0];
-            const idx2 = indicesLevs[1];
-            if (Math.abs(idx1 - idx2) !== 3) {
-                const diagonalDoPrimeiro = (idx1 + 3) % 6;
-                [posicoesQuadra[diagonalDoPrimeiro], posicoesQuadra[idx2]] = [
-                    posicoesQuadra[idx2],
-                    posicoesQuadra[diagonalDoPrimeiro]
-                ];
-            }
-        }
-
-        sessionStorage.setItem('formacao_tatica', tipo);
-        salvarAtletasNaQuadra();
-        atualizarVisorRodizio();
-    }
-
-    function organizarEmOposicao(posicoes, indicePrincipal, indiceOposto) {
-        const diagonais = [[0, 4], [1, 5], [2, 3]];
-        const resultado = [...posicoes];
-        const diagonal = diagonais.find(par => par.includes(indicePrincipal));
-        if (!diagonal || diagonal.includes(indiceOposto)) return resultado;
-
-        const destinoOposto = diagonal.find(indice => indice !== indicePrincipal);
-        [resultado[destinoOposto], resultado[indiceOposto]] = [
-            resultado[indiceOposto],
-            resultado[destinoOposto]
-        ];
-        return resultado;
-    }
-
     function renderizarAtletasNaTela() {
         const time2Ids = JSON.parse(sessionStorage.getItem('time2_ids') || '[]');
         let htmlBotoes = '';
@@ -986,13 +906,7 @@ if (placarEquipeEl) {
 
     document.getElementById('btn-escalacao')?.addEventListener('click', clicarBotaoEscalacao);
     document.getElementById('btn-girar-rodizio')?.addEventListener('click', girarRodizio);
-    document.getElementById('select-formacao')?.addEventListener('change', aplicarFormacaoTatica);
-
     carregarEstadoSalvo();
-    const formacaoSalva = sessionStorage.getItem('formacao_tatica');
-    if (formacaoSalva && document.getElementById('select-formacao')) {
-        document.getElementById('select-formacao').value = formacaoSalva;
-    }
 
     document.querySelectorAll('.btn-fundamento').forEach(botao => {
         botao.addEventListener('click', () => {
