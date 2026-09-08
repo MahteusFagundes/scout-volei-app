@@ -42,10 +42,8 @@
             Ponto (Erro Adversário)
         </button>
 
-        <div id="painel-rodizio">
-            <strong>Rodízio Atual</strong>
-            <div class="rodizio-divisor"></div>
-            <button type="button" id="btn-escalacao">📋 Definir Titulares</button>
+        <div class="painel-quadra-container">
+            <button type="button" id="btn-escalacao">📋 Redefinir Titulares</button>
             <label class="label-formacao" for="select-formacao">Formação Tática:</label>
             <select id="select-formacao">
                 <option value="livre">Livre / Padrão</option>
@@ -53,15 +51,15 @@
                 <option value="4x2">4x2 (2 Levantadores)</option>
                 <option value="6x0">6x0 (Escolar / Sem posições)</option>
             </select>
-            <div class="grid-quadra">
-                <div class="pos-quadra" id="pos-4">-</div>
-                <div class="pos-quadra" id="pos-3">-</div>
-                <div class="pos-quadra" id="pos-2">-</div>
-                <div class="pos-quadra" id="pos-5">-</div>
-                <div class="pos-quadra" id="pos-6">-</div>
-                <div class="pos-quadra" id="pos-1">-</div>
+            <div class="quadra-grid">
+                <div class="posicao-box"><span>Pos 4 (Frente Esq)</span><strong id="pos-4">-</strong></div>
+                <div class="posicao-box"><span>Pos 3 (Frente Meio)</span><strong id="pos-3">-</strong></div>
+                <div class="posicao-box"><span>Pos 2 (Frente Dir)</span><strong id="pos-2">-</strong></div>
+                <div class="posicao-box"><span>Pos 5 (Fundo Esq)</span><strong id="pos-5">-</strong></div>
+                <div class="posicao-box"><span>Pos 6 (Fundo Meio)</span><strong id="pos-6">-</strong></div>
+                <div class="posicao-box"><span>Pos 1 (Fundo Dir / Saque)</span><strong id="pos-1">-</strong></div>
             </div>
-            <button type="button" id="btn-girar-rodizio">🔄 Girar</button>
+            <button type="button" id="btn-girar-rodizio">🔄 Girar Rodízio (Sentido Horário)</button>
         </div>
 
         <!-- PAINEL DE AÇÕES -->
