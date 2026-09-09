@@ -83,18 +83,12 @@ def registrar_evento(partida_id):
     if not atleta or atleta.usuario_id != int(get_jwt_identity()):
         return jsonify({"erro": "jogador inválido"}), 400
 
-    # O banco não aceita NULL em "tipo" (levantamento não tem subtipo, então
-    # o front manda null). Trocamos por string vazia pra o insert funcionar.
-    tipo_recebido = dados.get("tipo")
-    if tipo_recebido is None:
-        tipo_recebido = ""
-
     evento = Scout(
         partida_id=partida_id,
         atleta_id=dados["jogadora"],
         set_numero=dados["set_numero"],
         fundamento=dados["fundamento"],
-        tipo=tipo_recebido,
+        tipo=dados.get("tipo"),
         resultado=dados["resultado"],
     )
     db.session.add(evento)
@@ -169,5 +163,4 @@ def zerar_partida(partida_id):
     db.session.commit()
 
     return jsonify({"ok": True}), 200
-
 
