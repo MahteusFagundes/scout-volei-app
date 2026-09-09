@@ -67,45 +67,51 @@ def listar_sets(partida_id):
 @scout_bp.route("/api/partidas/<int:partida_id>/scout", methods=["POST"])
 @jwt_required()
 def registrar_evento(partida_id):
-    partida = Partida.query.get_or_404(partida_id)
-    verificar_dono(partida.usuario_id)
-    dados = request.get_json(silent=True) or {}
+    try:
+        partida = Partida.query.get_or_404(partida_id)
+        verificar_dono(partida.usuario_id)
+        dados = request.get_json(silent=True) or {}
 
-    obrigatorios = ["jogadora", "fundamento", "resultado", "set_numero"]
-    faltando = [c for c in obrigatorios if dados.get(c) is None]
-    if faltando:
-        return jsonify({"erro": f"campos obrigatórios: {', '.join(faltando)}"}), 400
+        obrigatorios = ["jogadora", "fundamento", "resultado", "set_numero"]
+        faltando = [c for c in obrigatorios if dados.get(c) is None]
+        if faltando:
+            return jsonify({"erro": f"campos obrigatórios: {', '.join(faltando)}"}), 400
 
-    # Garante que o jogador pertence ao usuário logado. Sem isso, seria
-    # possível registrar (e depois ver o nome de) um jogador de outro
-    # técnico só adivinhando o id dela.
-    atleta = Atleta.query.get(dados["jogadora"])
-    if not atleta or atleta.usuario_id != int(get_jwt_identity()):
-        return jsonify({"erro": "jogador inválido"}), 400
+        # Garante que o jogador pertence ao usuário logado.
+        atleta = Atleta.query.get(dados["jogadora"])
+        if not atleta or atleta.usuario_id != int(get_jwt_identity()):
+            return jsonify({"erro": "jogador inválido"}), 400
 
-    # O front manda null quando o fundamento não possui subtipo selecionável.
-    # Mantemos um tipo descritivo para evitar registros sem classificação.
-    tipo_recebido = dados.get("tipo")
-    if not tipo_recebido or tipo_recebido == "":
-        if dados["fundamento"] == "levantamento":
-            tipo_recebido = "Toque"
-        elif dados["fundamento"] == "defesa":
-            tipo_recebido = "Geral"
-        else:
-            tipo_recebido = "N/A"
+        # O front manda null quando o fundamento não possui subtipo selecionável.
+        tipo_recebido = dados.get("tipo")
+        if not tipo_recebido or tipo_recebido == "":
+            if dados["fundamento"] == "levantamento":
+                tipo_recebido = "Toque"
+            elif dados["fundamento"] == "defesa":
+                tipo_recebido = "Geral"
+            else:
+                tipo_recebido = "N/A"
 
-    evento = Scout(
-        partida_id=partida_id,
-        atleta_id=dados["jogadora"],
-        set_numero=dados["set_numero"],
-        fundamento=dados["fundamento"],
-        tipo=tipo_recebido,
-        resultado=dados["resultado"],
-    )
-    db.session.add(evento)
-    db.session.commit()
+        evento = Scout(
+            partida_id=partida_id,
+            atleta_id=dados["jogadora"],
+            set_numero=dados["set_numero"],
+            fundamento=dados["fundamento"],
+            tipo=tipo_recebido,
+            resultado=dados["resultado"],
+        )
+        db.session.add(evento)
+        db.session.commit()
 
-    return jsonify(evento.to_dict()), 201
+        return jsonify(evento.to_dict()), 201
+    except Exception as erro:
+        db.session.rollback()
+        erro_real = getattr(erro, "orig", erro)
+        print("\n" + "=" * 50)
+        print("ERRO EXATO DO BANCO DE DADOS:")
+        print(erro_real)
+        print("=" * 50 + "\n")
+        return jsonify({"erro": str(erro_real)}), 500
 
 
 # scout.html -> feed com os últimos eventos registrados (pra pessoa ver e conferir)
