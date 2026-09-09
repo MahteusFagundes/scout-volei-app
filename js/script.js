@@ -1410,6 +1410,52 @@ carregarHistorico();
 // ---------- ESTATÍSTICAS (estatisticas.html) ----------
 const tituloPartidaEl = document.getElementById('titulo-partida');
 
+async function abrirHistoricoPartidas() {
+    const modal = document.getElementById('modal-historico');
+    const container = document.getElementById('lista-partidas');
+    if (!modal || !container) return;
+
+    modal.style.display = 'flex';
+    container.innerHTML = '<p style="text-align: center; color: #666;">Carregando...</p>';
+
+    try {
+        const resposta = await fetch(`${API_URL}/partidas`, { headers: authHeaders() });
+        const partidas = await resposta.json();
+
+        if (!resposta.ok) {
+            throw new Error('Não foi possível carregar o histórico.');
+        }
+
+        if (partidas.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: #666;">Nenhuma partida encontrada.</p>';
+            return;
+        }
+
+        container.innerHTML = '';
+        partidas.forEach(partida => {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.innerHTML = `<strong>🆚 ${partida.adversario}</strong><br><span style="font-size: 12px; color: #555;">ID: ${partida.id}</span>`;
+            botao.style.cssText = 'width: 100%; padding: 12px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; text-align: left; cursor: pointer; font-size: 16px;';
+            botao.addEventListener('click', () => {
+                sessionStorage.setItem('partida_id', partida.id);
+                sessionStorage.setItem('partida_visualizada', partida.id);
+                fecharHistorico();
+                carregarEstatisticas();
+            });
+            container.appendChild(botao);
+        });
+    } catch (erro) {
+        console.error('Erro ao buscar histórico:', erro);
+        container.innerHTML = '<p style="color: red; text-align: center;">Erro ao carregar os jogos.</p>';
+    }
+}
+
+function fecharHistorico() {
+    const modal = document.getElementById('modal-historico');
+    if (modal) modal.style.display = 'none';
+}
+
 // Mostra o detalhamento por subtipo (ex: Saque Flutuante, Ataque Paralela...)
 function desenharDetalheTipos(container, porTipo) {
     if (!container) return;
@@ -1483,6 +1529,8 @@ async function carregarEstatisticas() {
         }
 
         tituloPartidaEl.textContent = `${partida.equipe} x ${partida.adversario} — ${partida.data}`;
+        const nomePartidaAtualEl = document.getElementById('nome-partida-atual');
+        if (nomePartidaAtualEl) nomePartidaAtualEl.textContent = tituloPartidaEl.textContent;
 
         const nomeTime1El = document.getElementById('nome-time1');
         const nomeTime2El = document.getElementById('nome-time2');
