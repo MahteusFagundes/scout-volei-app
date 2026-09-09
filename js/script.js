@@ -1272,9 +1272,9 @@ async function carregarHistorico() {
                     ${partida.status === 'finalizada' ? '✅ Finalizada' : '🟡 Em andamento'}
                 </span>
                 ${partida.status === 'finalizada'
-                    ? `<button type="button" class="btn-reabrir" data-id="${partida.id}" title="Reabrir esta partida">↩ Reabrir</button>`
-                    : ''
-                }
+                ? `<button type="button" class="btn-reabrir" data-id="${partida.id}" title="Reabrir esta partida">↩ Reabrir</button>`
+                : ''
+            }
                 <button type="button" class="btn-editar" data-id="${partida.id}"
                     data-equipe="${partida.equipe}" data-adversario="${partida.adversario}"
                     data-campeonato="${partida.campeonato || ''}" data-data="${partida.data}"
@@ -1446,14 +1446,14 @@ function desenharCardsAtletas(container, porAtleta) {
                 <span class="pontos">${atleta.pontos} pts</span>
             </div>
             ${Object.entries(atleta.fundamentos)
-                .filter(([, dados]) => dados.total > 0)
-                .map(([fundamento, dados]) => `
+            .filter(([, dados]) => dados.total > 0)
+            .map(([fundamento, dados]) => `
                     <div class="linha-fundamento">
                         <span>${NOMES_FUNDAMENTO[fundamento] || fundamento} (${dados.total})</span>
                         <span class="pct">${dados.pct_acerto}%</span>
                     </div>
                 `).join('') || '<p class="detalhe">Sem eventos registrados</p>'
-            }
+        }
         </div>
     `).join('');
 }
