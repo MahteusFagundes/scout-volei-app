@@ -83,11 +83,16 @@ def registrar_evento(partida_id):
     if not atleta or atleta.usuario_id != int(get_jwt_identity()):
         return jsonify({"erro": "jogador inválido"}), 400
 
-    # O banco não aceita NULL em "tipo" (levantamento não tem subtipo, então
-    # o front manda null). Trocamos por string vazia pra o insert funcionar.
+    # O front manda null quando o fundamento não possui subtipo selecionável.
+    # Mantemos um tipo descritivo para evitar registros sem classificação.
     tipo_recebido = dados.get("tipo")
-    if tipo_recebido is None:
-        tipo_recebido = ""
+    if not tipo_recebido or tipo_recebido == "":
+        if dados["fundamento"] == "levantamento":
+            tipo_recebido = "Toque"
+        elif dados["fundamento"] == "defesa":
+            tipo_recebido = "Geral"
+        else:
+            tipo_recebido = "N/A"
 
     evento = Scout(
         partida_id=partida_id,
