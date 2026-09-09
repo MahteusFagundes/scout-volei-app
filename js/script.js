@@ -1435,8 +1435,11 @@ async function abrirHistoricoPartidas() {
         partidas.forEach(partida => {
             const botao = document.createElement('button');
             botao.type = 'button';
-            botao.innerHTML = `<strong>🆚 ${partida.adversario}</strong><br><span style="font-size: 12px; color: #555;">ID: ${partida.id}</span>`;
-            botao.style.cssText = 'width: 100%; padding: 12px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; text-align: left; cursor: pointer; font-size: 16px;';
+            
+            // CORREÇÃO DE COR APLICADA AQUI (#000):
+            botao.innerHTML = `<strong style="color: #000;">🆚 ${partida.adversario}</strong><br><span style="font-size: 12px; color: #555;">ID: ${partida.id}</span>`;
+            
+            botao.style.cssText = 'width: 100%; padding: 12px; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; text-align: left; cursor: pointer; font-size: 16px; margin-bottom: 8px;';
             botao.addEventListener('click', () => {
                 sessionStorage.setItem('partida_id', partida.id);
                 sessionStorage.setItem('partida_visualizada', partida.id);
