@@ -21,6 +21,35 @@
 }
 .btn-selecao.selecionado small { color: #1a1005; }
 
+/* Jogador da vez no saque: amarelo, na lista e na quadra */
+.btn-selecao.btn-atleta.sacando { background: #facc15; color: #1a1005; border-color: #fff; }
+.btn-selecao.btn-atleta.sacando small { color: #1a1005; }
+.btn-selecao.btn-atleta.sacando small::after { content: " · 🏐 Sacando"; font-weight: 700; }
+.btn-selecao.btn-atleta.sacando.selecionado { background: #f97316; }
+#pos-1 { background: #16294f; }
+#pos-1.sacando { background: #facc15; color: #1a1005; }
+
+/* Recado rápido no topo da tela */
+#recado-saque {
+    position: fixed;
+    top: calc(12px + var(--safe-top, 0px));
+    left: 50%;
+    z-index: 900;
+    width: min(92vw, 420px);
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #facc15;
+    color: #1a1005;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -12px);
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+}
+#recado-saque.visivel { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
 /* Os botões + e - ficavam espremidos pelo espaçamento geral */
 .btn-ajuste { padding: 0; flex-shrink: 0; width: 44px; height: 44px; }
 
