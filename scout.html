@@ -39,9 +39,11 @@
             </div>
         </div>
 
-        <button type="button" id="btn-erro-adversario" class="btn-erro-adversario">
-            Ponto (Erro Adversário)
-        </button>
+        <!-- PONTOS SEM ESCOLHER JOGADOR -->
+        <div class="pontos-rapidos">
+            <button type="button" id="btn-erro-adversario" class="btn-erro-adversario">Erro do adversário<small>+1 seu time</small></button>
+            <button type="button" id="btn-ponto-adversario" class="btn-ponto-adversario">Ponto do adversário<small>+1 adversário</small></button>
+        </div>
 
         <div id="painel-rodizio">
             <strong>Rodízio Atual</strong>
@@ -77,16 +79,22 @@
                 <button type="button" class="btn-selecao btn-fundamento" data-val="defesa">Defesa</button>
             </div>
 
-            <h3>3. Resultado (Salva automático)</h3>
-            <div class="grid-botoes" id="grid-resultados">
-                <button type="button" class="btn-acao btn-verde btn-resultado" data-val="ponto">PONTO (+1)</button>
-                <button type="button" class="btn-acao btn-azul btn-resultado" data-val="acerto">ACERTO (Segue)</button>
-                <button type="button" class="btn-acao btn-vermelho btn-resultado" data-val="erro">ERRO (Ponto adv.)</button>
-            </div>
-
         </div>
 
         <button type="button" id="btn-mais-acoes" style="margin-top: 20px;">... Opções da Partida</button>
+
+        <!-- RESULTADO: fica sempre à vista, no pé da tela -->
+        <div id="barra-jogada" role="group" aria-label="Resultado da jogada">
+            <div class="linha-desfazer">
+                <span id="ultima-jogada" aria-live="polite"></span>
+                <button type="button" id="btn-desfazer" disabled>↩ Desfazer</button>
+            </div>
+            <div id="grid-resultados">
+                <button type="button" class="btn-acao btn-verde btn-resultado" data-val="ponto">PONTO<small>+1</small></button>
+                <button type="button" class="btn-acao btn-azul btn-resultado" data-val="acerto">ACERTO<small>jogo segue</small></button>
+                <button type="button" class="btn-acao btn-vermelho btn-resultado" data-val="erro">ERRO<small>ponto do outro time</small></button>
+            </div>
+        </div>
 
     </main>
 
@@ -170,7 +178,9 @@
         <a href="relatorio.html" aria-label="Relatório">📄</a>
     </nav>
 
+    <script src="js/partida.js"></script>
     <script src="js/script.js"></script>
     <script src="js/rodizio.js"></script>
+    <script src="js/jogadas.js"></script>
 </body>
 </html>

@@ -13,6 +13,8 @@ Anotar estatísticas no papel durante o jogo é difícil. O aplicativo faz as co
 - Cadastra jogadores e monta a escalação de cada partida
 - Registra saque, ataque, recepção, bloqueio, levantamento e defesa, com o resultado de cada jogada
 - Controla placar, sets e substituições, com rodízio automático
+- Mostra quem está sacando e impede saque de jogador fora da vez
+- Desfaz a última jogada e recupera a partida se a aba for fechada
 - Mostra estatísticas por time e por jogador
 - Guarda o histórico e gera um relatório em PDF
 
