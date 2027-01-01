@@ -119,3 +119,42 @@
 .bottom-nav { position: static; transform: none; width: max-content; margin: 24px auto 0; }
 body { padding-bottom: calc(160px + var(--safe-bottom, 0px)); }
 #main-scout { padding-bottom: 0 !important; }
+
+/* Tablet em pé: 6 titulares e 6 fundamentos em duas linhas certas */
+@media (min-width: 700px) {
+    #grid-jogadoras, #grid-fundamentos { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .btn-selecao { padding: 16px 10px; font-size: 16px; }
+}
+
+/* Tablet deitado e computador: quadra de um lado, jogada do outro */
+@media (min-width: 900px) {
+    body { max-width: 1180px; padding: 16px 28px 150px; }
+    #main-scout:not([hidden]) {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 0 28px;
+        align-items: start;
+    }
+    .placar-gigante, .pontos-rapidos, #btn-mais-acoes { grid-column: 1 / -1; }
+    .placar-gigante { padding: 10px 24px; margin-bottom: 12px; }
+    .placar-gigante h4 { margin-bottom: 2px; font-size: 14px; }
+    .controles-placar span { font-size: 48px; min-width: 76px; }
+    .sets-vencidos { margin-top: 2px; }
+    #painel-rodizio { width: 100%; margin: 0; }
+    .painel-scout h3:first-child { margin-top: 0; }
+    .painel-scout h3 { margin: 12px 0 8px; }
+    .titulo-time { margin-top: 2px; }
+    #barra-jogada > div { max-width: 1124px; }
+}
+
+/* Celular deitado: barra baixa, em uma linha só */
+@media (max-height: 480px) and (orientation: landscape) {
+    body { padding-top: 12px; padding-bottom: 90px; }
+    #barra-jogada { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
+    #barra-jogada > div { margin: 0; }
+    #barra-jogada #grid-resultados { flex: 1; order: -1; }
+    #barra-jogada .btn-acao { padding: 12px 4px; }
+    #barra-jogada .btn-acao small { display: none; }
+    .linha-desfazer { max-width: 42%; }
+    .controles-placar span { font-size: 40px; }
+}
