@@ -18,7 +18,7 @@ def create_app():
 
     db.init_app(app)
     JWTManager(app)
-    CORS(app)  # permite o front (arquivos estáticos) chamar a API
+    CORS(app) # permite o front (arquivos estáticos) chamar a API
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(partidas_bp)
@@ -29,12 +29,6 @@ def create_app():
     @app.route('/')
     def health_check():
         return {"status": "ok", "mensagem": "API do Scout Vôlei online!"}, 200
-
-    @app.route('/reset-banco')
-    def reset_banco():
-        db.drop_all()
-        db.create_all()
-        return {"mensagem": "Banco de dados recriado com sucesso!"}, 200
 
     return app
 
