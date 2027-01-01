@@ -12,7 +12,7 @@ Anotar estatísticas no papel durante o jogo é difícil. O aplicativo faz as co
 
 - Cadastra jogadores e monta a escalação de cada partida
 - Registra saque, ataque, recepção, bloqueio, levantamento e defesa, com o resultado de cada jogada
-- Controla placar, sets, rodízio e substituições
+- Controla placar, sets e substituições, com rodízio automático
 - Mostra estatísticas por time e por jogador
 - Guarda o histórico e gera um relatório em PDF
 
@@ -28,11 +28,11 @@ Anotar estatísticas no papel durante o jogo é difícil. O aplicativo faz as co
 - As senhas ficam protegidas no banco, nunca em texto puro
 - Cada pessoa vê apenas os próprios jogadores e partidas
 - As chaves do sistema ficam fora do código
+- O login tem limite de tentativas
 
 ## Próximos passos
 
-- [ ] Exigir senhas mais longas no cadastro
-- [ ] Trocar a pergunta de segurança por recuperação de senha por e-mail
+- [ ] Recuperação de senha por e-mail
 - [ ] Testes automáticos
 
 Projeto de Mateus Henrique Fagundes, desenvolvido com apoio de inteligência artificial.
