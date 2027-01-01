@@ -9,7 +9,7 @@
 .btn-acao.btn-azul { background: #2563eb; }
 .btn-acao.btn-vermelho { background: #c81e1e; }
 .btn-ajuste { background: #334155; }
-.btn-erro-adversario { background: #15803d; box-shadow: none; }
+
 
 .btn-selecao, .btn-acao, .btn-ajuste { box-shadow: none; margin-top: 0; }
 
@@ -86,3 +86,36 @@
 @media (max-width: 380px) {
     .controles-placar span { font-size: 28px; min-width: 34px; }
 }
+
+/* Pontos sem escolher jogador */
+.pontos-rapidos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.pontos-rapidos button { margin: 0; padding: 12px 8px; border-radius: 8px; box-shadow: none; font-size: 14px; font-weight: 700; color: #fff; }
+.pontos-rapidos small { display: block; font-size: 12px; font-weight: 500; }
+.pontos-rapidos .btn-erro-adversario { background: #15803d; }
+.pontos-rapidos .btn-ponto-adversario { background: #be123c; }
+
+/* Resultado da jogada, fixo no pé da tela */
+#barra-jogada {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 8px 12px calc(10px + var(--safe-bottom, 0px));
+    background: #0b1730;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+#barra-jogada > div { max-width: 780px; margin-left: auto; margin-right: auto; }
+.linha-desfazer { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+#ultima-jogada { flex: 1; min-width: 0; font-size: 13px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#btn-desfazer { width: auto; flex-shrink: 0; margin: 0; padding: 10px 14px; border-radius: 8px; background: #334155; box-shadow: none; font-size: 13px; }
+#btn-desfazer:disabled { opacity: 0.45; cursor: default; }
+#barra-jogada #grid-resultados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#barra-jogada .btn-acao { padding: 10px 4px; font-size: 15px; }
+#barra-jogada .btn-acao small { display: block; font-size: 11px; line-height: 1.2; font-weight: 500; }
+
+/* O menu sai de cima do jogo e vai para o fim da página */
+.bottom-nav { position: static; transform: none; width: max-content; margin: 24px auto 0; }
+body { padding-bottom: calc(160px + var(--safe-bottom, 0px)); }
+#main-scout { padding-bottom: 0 !important; }
