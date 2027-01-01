@@ -1,52 +1,59 @@
-# Scout Vôlei — Backend (Flask + MySQL)
+# Scout Vôlei: servidor (Flask + PostgreSQL)
 
-## 1. Instalar dependências
+## 1. Instalar as bibliotecas
+
 ```bash
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## 2. Criar o banco
-```bash
-mysql -u root -p < schema.sql
+
+Crie no PostgreSQL um banco chamado `scout_volei`.
+
+## 3. Configurar
+
+Crie um arquivo `.env` dentro da pasta `backend`. Ele nunca deve ir para o GitHub.
+
+```
+SECRET_KEY=coloque-uma-chave-longa
+JWT_SECRET_KEY=coloque-outra-chave-longa
+DB_USER=postgres
+DB_PASSWORD=sua-senha
+DB_HOST=localhost
+DB_NAME=scout_volei
 ```
 
-## 3. Configurar variáveis de ambiente
+## 4. Criar as tabelas
+
 ```bash
-cp .env.example .env
-# edite .env com usuário/senha do seu MySQL
+python criar_tabelas.py
 ```
 
-## 4. Criar o primeiro usuário (login)
-```bash
-python criar_usuario.py "Seu Nome" tecnico@exemplo.com senha123
-```
+O arquivo `schema.sql` é da primeira versão, feita para MySQL, e não é mais usado.
 
-## 5. Rodar a API
+## 5. Ligar o servidor
+
 ```bash
 python app.py
 ```
-API sobe em `http://localhost:5000`.
 
-## Rotas disponíveis
+O endereço é `http://localhost:5000`. Para usar as telas com ele, troque o `API_URL` no início do `js/script.js`.
 
-| Tela do front       | Método | Rota                                        |
-|----------------------|--------|----------------------------------------------|
-| index.html            | POST   | `/api/login`                                  |
-| nova-partida.html     | POST   | `/api/partidas`                               |
-| historico.html        | GET    | `/api/partidas`                               |
-| escalacao.html        | POST   | `/api/partidas/<id>/escalacao`                |
-| scout.html (registrar)| POST   | `/api/partidas/<id>/scout`                    |
-| scout.html (finalizar)| PATCH  | `/api/partidas/<id>/finalizar`                |
-| estatisticas.html     | GET    | `/api/partidas/<id>/estatisticas`             |
-| (elenco)              | GET    | `/api/atletas`                                |
+## Endereços principais
 
-Todas as rotas, exceto `/api/login`, exigem o header:
-```
-Authorization: Bearer <token recebido no login>
-```
+| Tela | Método | Endereço |
+|---|---|---|
+| index.html | POST | `/api/login` |
+| cadastro.html | POST | `/api/cadastro` |
+| escalacao.html | GET, POST | `/api/atletas` |
+| nova-partida.html | POST | `/api/partidas` |
+| historico.html | GET | `/api/partidas` |
+| escalacao.html | POST | `/api/partidas/<id>/escalacao` |
+| scout.html | POST | `/api/partidas/<id>/scout` |
+| scout.html | PATCH | `/api/partidas/<id>/finalizar` |
+| estatisticas.html | GET | `/api/partidas/<id>/estatisticas` |
+| relatorio.html | GET | `/api/partidas/<id>/relatorio-pdf` |
 
-## Próximo passo
-Conectar o front: no `js/script.js`, trocar os `TODO` por chamadas `fetch()`
-para essas rotas, guardando o token do login em memória (ou `sessionStorage`).
+Os endereços de jogadores e partidas exigem o cabeçalho `Authorization: Bearer <token>`, recebido no login.
