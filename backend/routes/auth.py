@@ -1,3 +1,6 @@
+import time
+from collections import defaultdict
+
 from flask import Blueprint, request, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask_jwt_extended import create_access_token
@@ -6,21 +9,80 @@ from models import db, Usuario
 
 auth_bp = Blueprint("auth", __name__)
 
+TAMANHO_MINIMO_SENHA = 8
 
+# ---------- Limite de tentativas ----------
+# Guarda na memória o horário de cada erro de login. Quem erra demais espera.
+# Reiniciar o servidor zera a contagem.
+JANELA_SEGUNDOS = 15 * 60
+LIMITE_POR_PESSOA = 5    # mesmo e-mail, mesmo endereço de internet
+LIMITE_POR_EMAIL = 30    # mesmo e-mail, de qualquer lugar
+_erros = defaultdict(list)
+
+# Usado quando o e-mail não existe, para a resposta demorar o mesmo tempo
+# e não revelar quais e-mails têm conta.
+_HASH_FALSO = generate_password_hash("senha-que-nao-existe")
+
+
+def _chaves(email):
+    origem = request.headers.get("X-Forwarded-For", request.remote_addr or "")
+    origem = origem.split(",")[0].strip()
+    return [
+        (("pessoa", email, origem), LIMITE_POR_PESSOA),
+        (("email", email), LIMITE_POR_EMAIL),
+    ]
+
+
+def _bloqueado(email):
+    agora = time.time()
+    for chave, limite in _chaves(email):
+        recentes = [t for t in _erros.get(chave, []) if agora - t < JANELA_SEGUNDOS]
+        if recentes:
+            _erros[chave] = recentes
+        else:
+            _erros.pop(chave, None)
+        if len(recentes) >= limite:
+            return True
+    return False
+
+
+def _registrar_erro(email):
+    agora = time.time()
+    # Limpa registros antigos para a memória não crescer sem parar
+    if len(_erros) > 5000:
+        for chave in [c for c, t in _erros.items() if agora - t[-1] >= JANELA_SEGUNDOS]:
+            _erros.pop(chave, None)
+    for chave, _ in _chaves(email):
+        _erros[chave].append(agora)
+
+
+def _esquecer_erros(email):
+    for chave, _ in _chaves(email):
+        _erros.pop(chave, None)
+
+
+# ---------- Login ----------
 @auth_bp.route("/api/login", methods=["POST"])
 def login():
     dados = request.get_json(silent=True) or {}
     email = dados.get("email")
     senha = dados.get("senha")
 
-    if not email or not senha:
+    if not isinstance(email, str) or not isinstance(senha, str) or not email or not senha:
         return jsonify({"erro": "email e senha são obrigatórios"}), 400
 
-    usuario = Usuario.query.filter_by(email=email).first()
+    chave_email = email.strip().lower()
+    if _bloqueado(chave_email):
+        return jsonify({"erro": "Muitas tentativas. Espere 15 minutos e tente de novo."}), 429
 
-    if not usuario or not check_password_hash(usuario.senha_hash, senha):
+    usuario = Usuario.query.filter_by(email=email).first()
+    senha_certa = check_password_hash(usuario.senha_hash if usuario else _HASH_FALSO, senha)
+
+    if not usuario or not senha_certa:
+        _registrar_erro(chave_email)
         return jsonify({"erro": "credenciais inválidas"}), 401
 
+    _esquecer_erros(chave_email)
     token = create_access_token(identity=str(usuario.id))
     return jsonify({"token": token, "nome": usuario.nome}), 200
 
@@ -39,8 +101,8 @@ def cadastrar_usuario():
     if not nome or not email or not senha:
         return jsonify({"erro": "nome, e-mail e senha são obrigatórios"}), 400
 
-    if len(senha) < 4:
-        return jsonify({"erro": "a senha precisa ter pelo menos 4 caracteres"}), 400
+    if len(senha) < TAMANHO_MINIMO_SENHA:
+        return jsonify({"erro": f"a senha precisa ter pelo menos {TAMANHO_MINIMO_SENHA} caracteres"}), 400
 
     if not pergunta or not resposta:
         return jsonify({"erro": "cadastre uma pergunta e resposta de segurança"}), 400
@@ -61,42 +123,11 @@ def cadastrar_usuario():
     return jsonify({"ok": True}), 201
 
 
-# esqueci-senha.html (passo 1) -> busca a pergunta de segurança do e-mail
+# ---------- Recuperação de senha: desligada ----------
+# A versão com pergunta de segurança mostrava a pergunta para qualquer pessoa
+# e aceitava respostas sem limite. Fica desligada até existir a recuperação
+# por e-mail.
 @auth_bp.route("/api/recuperar-senha", methods=["POST"])
-def obter_pergunta_seguranca():
-    dados = request.get_json(silent=True) or {}
-    email = dados.get("email")
-
-    usuario = Usuario.query.filter_by(email=email).first()
-
-    # Mensagem igual pra e-mail inexistente ou sem pergunta cadastrada,
-    # pra não dar pista de quais e-mails existem no sistema.
-    if not usuario or not usuario.pergunta_seguranca:
-        return jsonify({"erro": "Não foi possível recuperar a senha para este e-mail."}), 404
-
-    return jsonify({"pergunta": usuario.pergunta_seguranca}), 200
-
-
-# esqueci-senha.html (passo 2) -> confirma a resposta e define a senha nova
 @auth_bp.route("/api/redefinir-senha", methods=["POST"])
-def redefinir_senha():
-    dados = request.get_json(silent=True) or {}
-    email = dados.get("email")
-    resposta = dados.get("resposta", "")
-    nova_senha = dados.get("nova_senha")
-
-    if not nova_senha or len(nova_senha) < 4:
-        return jsonify({"erro": "a nova senha precisa ter pelo menos 4 caracteres"}), 400
-
-    usuario = Usuario.query.filter_by(email=email).first()
-
-    if not usuario or not usuario.resposta_hash:
-        return jsonify({"erro": "Não foi possível redefinir a senha."}), 404
-
-    if not check_password_hash(usuario.resposta_hash, resposta.lower().strip()):
-        return jsonify({"erro": "Resposta incorreta."}), 401
-
-    usuario.senha_hash = generate_password_hash(nova_senha)
-    db.session.commit()
-
-    return jsonify({"ok": True}), 200
+def recuperacao_desligada():
+    return jsonify({"erro": "A recuperação de senha está desligada no momento. Fale com o responsável pelo sistema."}), 503
